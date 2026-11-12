@@ -42,7 +42,7 @@ function AccountMenu() {
         <div role="menu" className="absolute right-0 top-12 z-30 w-52 rounded-xl border border-border bg-card p-2 shadow-lg" onClick={() => setOpen(false)}>
           <p className="border-b border-border px-3 pb-2 pt-1 text-sm font-bold">Hi, {user.name.split(" ")[0]}</p>
           {user.role === "ADMIN" ? (
-            <Link role="menuitem" className={item} href={routes.admin.orders}><LayoutDashboard className="size-4" />Admin dashboard</Link>
+            <Link role="menuitem" className={item} href={routes.admin.dashboard}><LayoutDashboard className="size-4" />Admin dashboard</Link>
           ) : (
             <>
               <Link role="menuitem" className={item} href={routes.profile}><UserRound className="size-4" />My profile</Link>
@@ -148,21 +148,21 @@ export function SiteHeader() {
   const links = [["Home", routes.home], ["Shop", routes.shop], ["My Orders", routes.orders], ["Profile", routes.profile]] as const;
   return (
     <header className="border-b border-border bg-background">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:gap-x-6 sm:gap-y-3 sm:px-5 sm:py-3">
         <Logo />
         <form onSubmit={submit} role="search" className="order-3 flex w-full rounded-md border border-border bg-card focus-within:border-primary focus-within:ring-4 focus-within:ring-ring/30 md:order-none md:mx-auto md:w-auto md:flex-1 md:max-w-xl">
           {cats.isPending && <div className="hidden items-center border-r border-border px-3 sm:flex"><Skeleton className="h-4 w-24" /></div>}
           <CategoryPicker value={cat} onChange={setCat} options={tops} className={cats.isPending ? "hidden" : "hidden sm:flex"} />
-          <input aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for fresh fruits, vegetables..." className="h-11 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground" />
-          <button aria-label="Search" className="grid w-12 place-items-center rounded-r-[5px] bg-primary text-primary-foreground hover:bg-primary-hover"><Search className="size-5" /></button>
+          <input aria-label="Search products" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products..." className="h-10 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground sm:h-11" />
+          <button aria-label="Search" className="grid w-11 place-items-center rounded-r-[5px] bg-primary text-primary-foreground hover:bg-primary-hover sm:w-12"><Search className="size-5" /></button>
         </form>
-        <div className="ml-auto flex items-center gap-1 md:ml-0"><ThemeToggle /><WishlistLink />
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1 md:ml-0"><ThemeToggle /><WishlistLink />
         <CartLink /><NotificationBell /><AccountMenu /></div>
       </div>
-      <nav aria-label="Main" className="mx-auto flex max-w-6xl gap-7 overflow-x-auto px-5 text-sm font-semibold">
+      <nav aria-label="Main" className="mx-auto flex max-w-6xl gap-4 overflow-x-auto px-4 text-sm font-semibold sm:gap-7 sm:px-5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {links.map(([l, h]) => {
           const on = h === "/" ? path === "/" : path.startsWith(h);
-          return <Link key={h} href={h} className={cn("whitespace-nowrap border-b-2 py-3 transition-colors hover:text-primary", on ? "border-primary text-primary" : "border-transparent")}>{l}</Link>;
+          return <Link key={h} href={h} className={cn("whitespace-nowrap border-b-2 py-2.5 transition-colors hover:text-primary sm:py-3", on ? "border-primary text-primary" : "border-transparent")}>{l}</Link>;
         })}
       </nav>
     </header>

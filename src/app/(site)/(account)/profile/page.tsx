@@ -192,7 +192,7 @@ function ProfileContent() {
   return (
     <>
       <PageHero title="My Account" crumbs={[{ label: "My Account" }]} />
-      <div className="mx-auto grid max-w-6xl items-start gap-7 px-5 pt-8 lg:grid-cols-[260px_1fr]">
+      <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 pt-6 sm:gap-7 sm:px-5 sm:pt-8 lg:grid-cols-[260px_1fr]">
         <Reveal variant="left" delay={40}>
         <Card as="aside" className="text-center">
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">{user.name.trim()[0]?.toUpperCase()}</span>

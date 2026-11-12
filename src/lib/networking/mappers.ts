@@ -209,10 +209,10 @@ export function mapOrder(raw: Record<string, unknown>): Order {
     customerName: String(raw.customerName ?? raw.userName ?? ""),
     type: (raw.deliveryType ?? raw.type ?? "DELIVERY") as Order["type"],
     address: addressStr,
-    pickupTime: raw.pickupScheduledAt
-      ? String(raw.pickupScheduledAt)
-      : raw.pickupTime
-        ? String(raw.pickupTime)
+    scheduledAt: raw.scheduledAt
+      ? String(raw.scheduledAt)
+      : raw.pickupScheduledAt
+        ? String(raw.pickupScheduledAt)
         : null,
     items: Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]).map(mapOrderItem) : [],
     total: toPence(raw.total as string | number),

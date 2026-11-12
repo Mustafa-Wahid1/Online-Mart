@@ -129,7 +129,7 @@ export default function AdminOrderDetailPage() {
                           {!d && o.address ? <p>{o.address}</p> : null}
                         </div>
                       ) : (
-                        o.pickupTime
+                        o.scheduledAt ? fmtDate(o.scheduledAt) : "—"
                       )}
                     </dd>
                     {o.type === "DELIVERY" && d?.phone ? (

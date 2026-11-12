@@ -3,7 +3,10 @@ import type { OrderStatus, PaymentStatus, StockStatus } from "@/types";
 export const PAYMENT_WINDOW_MS = 5 * 60 * 1000;
 export const LOW_STOCK_DEFAULT = 10;
 export const PAGE_SIZE = 8;
-export const PICKUP_SLOTS = ["Today 17:00", "Today 18:00", "Tomorrow 10:00", "Tomorrow 12:00"];
+/** Time slots offered for both delivery and pickup: 5 PM, 6 PM, 7 PM, 8 PM. */
+export const SLOT_HOURS = [17, 18, 19, 20] as const;
+/** Today's slot is hidden once it is closer than this to "now". */
+export const SLOT_LEAD_MS = 30 * 60 * 1000;
 export const CANCEL_REASONS = ["Changed my mind", "Ordered by mistake", "Found a better price", "Delivery too slow", "Other"] as const;
 export const ADJUST_REASONS = ["RECEIVED", "ADJUSTMENT", "DAMAGE", "RETURN_TO_SUPPLIER"] as const;
 

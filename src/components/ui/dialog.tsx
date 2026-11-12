@@ -22,3 +22,11 @@ export function DialogContent({ className, children, ...p }: React.ComponentProp
 }
 export const DialogTitle = ({ className, ...p }: React.ComponentProps<typeof DialogPrimitive.Title>) => <DialogPrimitive.Title className={cn("pr-8 text-lg font-bold", className)} {...p} />;
 export const DialogDescription = ({ className, ...p }: React.ComponentProps<typeof DialogPrimitive.Description>) => <DialogPrimitive.Description className={cn("mt-1 text-sm text-muted-foreground", className)} {...p} />;
+
+export const DialogHeader = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn("flex flex-col gap-1 pr-8 text-left", className)} {...p} />
+);
+
+export const DialogFooter = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn("mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...p} />
+);

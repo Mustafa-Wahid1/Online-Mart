@@ -59,14 +59,13 @@ export const checkoutSchema = z
     county: z.string(),
     postcode: z.string(),
     saveAddress: z.boolean(),
-    pickupTime: z.string(),
+    scheduledAt: z.string(),
   })
   .superRefine((d, ctx) => {
     const bad = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
-    if (d.type === "PICKUP") {
-      if (!d.pickupTime) bad("pickupTime", "Please choose a pickup time");
-      return;
-    }
+    // A time slot is required for BOTH delivery and pickup.
+    if (!d.scheduledAt) bad("scheduledAt", d.type === "PICKUP" ? "Please choose a pickup time" : "Please choose a delivery time");
+    if (d.type === "PICKUP") return;
     if (d.addressId !== "new") return;
     if (d.phone.trim() && (d.phone.trim().length < 7 || !/^[+]?[\d\s-]{7,20}$/.test(d.phone.trim()))) {
       bad("phone", "Enter a valid phone number");
@@ -119,3 +118,33 @@ export type CancelForm = z.infer<typeof cancelSchema>;
 export type ProductForm = z.infer<typeof productSchema>;
 export type CategoryForm = z.infer<typeof categorySchema>;
 export type AdjustForm = z.infer<typeof adjustSchema>;
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(2, "Enter your full name").max(100),
+  email,
+  phone: phone.optional().or(z.literal("")),
+  subject: z.string().trim().min(3, "Enter a subject").max(200),
+  message: z.string().trim().min(10, "Message should be at least 10 characters").max(5000),
+});
+export type ContactForm = z.infer<typeof contactSchema>;
+
+export const trackOrderSchema = z.object({
+  orderId: z.string().trim().min(3, "Enter your order ID"),
+  email,
+});
+export type TrackOrderForm = z.infer<typeof trackOrderSchema>;
+
+export const returnSchema = z.object({
+  orderId: z.string().min(1, "Select an order"),
+  reason: z.enum([
+    "DAMAGED",
+    "WRONG_ITEM",
+    "NOT_AS_DESCRIBED",
+    "QUALITY_ISSUE",
+    "CHANGED_MIND",
+    "OTHER",
+  ]),
+  comments: z.string().max(2000).optional().or(z.literal("")),
+  itemProductIds: z.array(z.string()).min(1, "Select at least one item"),
+});
+export type ReturnForm = z.infer<typeof returnSchema>;

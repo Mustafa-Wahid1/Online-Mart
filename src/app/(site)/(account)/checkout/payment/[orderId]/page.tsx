@@ -17,7 +17,7 @@ import { QueryBoundary } from "@/components/shared/states";
 import { PAYMENT_WINDOW_MS } from "@/lib/constants";
 import { errMsg } from "@/lib/api-error";
 import { routes } from "@/lib/routes";
-import { cn, fmtTime, money, mmss } from "@/lib/utils";
+import { cn, fmtDate, fmtTime, money, mmss } from "@/lib/utils";
 import { paymentSchema, type PaymentForm } from "@/modules/zod";
 import {
   useMyOrder,
@@ -54,8 +54,14 @@ function OrderLines({ o }: { o: Order }) {
         <b className="text-primary">{money(o.total)}</b>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-        <dt className="text-muted-foreground">{o.type === "DELIVERY" ? "Delivery to" : "Pickup time"}</dt>
-        <dd className="font-semibold">{o.type === "DELIVERY" ? o.address : o.pickupTime}</dd>
+        {o.type === "DELIVERY" && (
+          <>
+            <dt className="text-muted-foreground">Delivery to</dt>
+            <dd className="font-semibold">{o.address}</dd>
+          </>
+        )}
+        <dt className="text-muted-foreground">{o.type === "DELIVERY" ? "Delivery time" : "Pickup time"}</dt>
+        <dd className="font-semibold">{o.scheduledAt ? fmtDate(o.scheduledAt) : "—"}</dd>
       </dl>
     </>
   );

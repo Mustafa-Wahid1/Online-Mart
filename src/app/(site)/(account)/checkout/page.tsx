@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -12,9 +12,9 @@ import { Reveal } from "@/components/shared/reveal";
 import { PageHero } from "@/components/shared/page-hero";
 import { ProductImage } from "@/components/shared/product-image";
 import { EmptyState, QueryBoundary } from "@/components/shared/states";
-import { PICKUP_SLOTS } from "@/lib/constants";
+import { SLOT_HOURS, SLOT_LEAD_MS } from "@/lib/constants";
 import { routes } from "@/lib/routes";
-import { cn, money } from "@/lib/utils";
+import { cn, money, slotOptions } from "@/lib/utils";
 import { checkoutSchema, type CheckoutForm } from "@/modules/zod";
 import { useAddresses, useSaveAddress } from "@/services/account";
 import { useCart } from "@/services/cart";
@@ -31,15 +31,17 @@ export default function CheckoutPage() {
   const init = useRef(false);
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<CheckoutForm>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { type: "DELIVERY", addressId: "new", phone: "", houseNo: "", line: "", line2: "", landmark: "", city: "", county: "", postcode: "", saveAddress: false, pickupTime: "" },
+    defaultValues: { type: "DELIVERY", addressId: "new", phone: "", houseNo: "", line: "", line2: "", landmark: "", city: "", county: "", postcode: "", saveAddress: false, scheduledAt: "" },
   });
-  const type = watch("type"), addressId = watch("addressId");
+  const type = watch("type"), addressId = watch("addressId"), scheduledAt = watch("scheduledAt");
+  // Slots for today (while still bookable) and tomorrow. Only rendered after the cart loads, i.e. in the browser.
+  const [slots] = useState(() => slotOptions(new Date(), SLOT_HOURS, SLOT_LEAD_MS));
   useEffect(() => {
     if (addrs.data && !init.current) { init.current = true; setValue("addressId", (addrs.data.find((a) => a.isDefault) ?? addrs.data[0])?.id ?? "new"); }
   }, [addrs.data, setValue]);
   const onSubmit = handleSubmit(async (v) => {
     if (v.type === "PICKUP") {
-      const o = await create.mutateAsync({ type: "PICKUP", pickupTime: v.pickupTime });
+      const o = await create.mutateAsync({ type: "PICKUP", scheduledAt: v.scheduledAt });
       router.push(routes.payment(o.id));
       return;
     }
@@ -61,13 +63,13 @@ export default function CheckoutPage() {
       }
       const o = await create.mutateAsync(
         addressId
-          ? { type: "DELIVERY", addressId }
-          : { type: "DELIVERY", address: payload },
+          ? { type: "DELIVERY", addressId, scheduledAt: v.scheduledAt }
+          : { type: "DELIVERY", address: payload, scheduledAt: v.scheduledAt },
       );
       router.push(routes.payment(o.id));
       return;
     }
-    const o = await create.mutateAsync({ type: "DELIVERY", addressId: v.addressId });
+    const o = await create.mutateAsync({ type: "DELIVERY", addressId: v.addressId, scheduledAt: v.scheduledAt });
     router.push(routes.payment(o.id));
   });
   const method = (t: "DELIVERY" | "PICKUP", Icon: typeof Truck, title: string, sub: string) => (
@@ -79,7 +81,7 @@ export default function CheckoutPage() {
   return (
     <>
       <PageHero title="Checkout" crumbs={[{ label: "Cart", href: routes.cart }, { label: "Checkout" }]} />
-      <div className="mx-auto max-w-6xl px-5 pt-8"><Reveal variant="up" delay={40}>
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-5 sm:pt-8"><Reveal variant="up" delay={40}>
         <QueryBoundary q={cart} skeleton={<CheckoutSkeleton />} isEmpty={(d) => d.length === 0} empty={<EmptyState icon={ShoppingCart} title="Your cart is empty" description="Add some products before checking out." action={<Button asChild><Link href={routes.shop}>Start shopping</Link></Button>} />}>
           {(lines) => {
             const total = lines.reduce((a, l) => a + l.lineTotal, 0);
@@ -91,9 +93,9 @@ export default function CheckoutPage() {
                     <h2 className="font-bold">1. Delivery method</h2>
                     <div className="grid gap-3 sm:grid-cols-2">{method("DELIVERY", Truck, "Delivery", "To your door, free")}{method("PICKUP", Store, "Pickup", "Collect from our store")}</div>
                   </Card>
+                  {type === "DELIVERY" && (
                   <Card as="section" className="space-y-3">
-                    <h2 className="font-bold">2. {type === "DELIVERY" ? "Delivery address" : "Pickup time"}</h2>
-                    {type === "DELIVERY" ? (
+                    <h2 className="font-bold">2. Delivery address</h2>
                       <>
                         {addrs.isPending && <AddressOptionsSkeleton />}
                         {(addrs.data ?? []).map((a) => (
@@ -141,19 +143,32 @@ export default function CheckoutPage() {
                           </div>
                         )}
                       </>
-                    ) : (
-                      <fieldset>
-                        <legend className="sr-only">Pickup time</legend>
-                        <div className="flex flex-wrap gap-3">
-                          {PICKUP_SLOTS.map((s) => (
-                            <label key={s} className={cn("cursor-pointer rounded-full border-2 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-primary", watch("pickupTime") === s ? "border-primary bg-primary text-primary-foreground" : "border-border")}>
-                              <input type="radio" value={s} className="sr-only" {...register("pickupTime")} />{s}
-                            </label>
-                          ))}
-                        </div>
-                        {errors.pickupTime && <p role="alert" className="mt-2 text-xs font-medium text-destructive">{errors.pickupTime.message}</p>}
-                      </fieldset>
-                    )}
+                  </Card>
+                  )}
+                  <Card as="section" className="space-y-4">
+                    <h2 className="font-bold">{type === "DELIVERY" ? "3. Delivery time" : "2. Pickup time"}</h2>
+                    <fieldset>
+                      <legend className="sr-only">{type === "DELIVERY" ? "Delivery time" : "Pickup time"}</legend>
+                      <div className="space-y-4">
+                        {(["Today", "Tomorrow"] as const).map((day) => {
+                          const list = slots.filter((x) => x.day === day);
+                          if (!list.length) return null;
+                          return (
+                            <div key={day}>
+                              <p className="mb-2 text-sm font-semibold text-muted-foreground">{day}</p>
+                              <div className="flex flex-wrap gap-3">
+                                {list.map((x) => (
+                                  <label key={x.value} className={cn("cursor-pointer rounded-full border-2 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-primary has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-ring/30", scheduledAt === x.value ? "border-primary bg-primary text-primary-foreground" : "border-border")}>
+                                    <input type="radio" value={x.value} className="sr-only" {...register("scheduledAt")} />{x.time}
+                                  </label>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {errors.scheduledAt && <p role="alert" className="mt-3 text-xs font-medium text-destructive">{errors.scheduledAt.message}</p>}
+                    </fieldset>
                   </Card>
                 </div>
                 <Card as="aside" className="space-y-3 lg:sticky lg:top-4">

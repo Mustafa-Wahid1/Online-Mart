@@ -81,7 +81,8 @@ export type OrderInput = {
     postcode: string;
   };
   saveAddress?: boolean;
-  pickupTime?: string;
+  /** ISO string of the chosen slot — required for DELIVERY and PICKUP. */
+  scheduledAt: string;
 };
 
 export type OrderGroup = "all" | "active" | "delivered" | "cancelled";
@@ -438,6 +439,7 @@ export async function clearCart() {
 export async function createOrder(i: OrderInput): Promise<Order> {
   const body: Record<string, unknown> = {
     deliveryType: i.type,
+    scheduledAt: i.scheduledAt,
   };
   if (i.type === "DELIVERY") {
     if (i.addressId) body.addressId = i.addressId;
@@ -452,12 +454,6 @@ export async function createOrder(i: OrderInput): Promise<Order> {
         landmark: i.address.landmark || "",
       };
     }
-  } else if (i.pickupTime) {
-    // pickupTime may be a label — try parse as ISO or send as scheduled slot
-    const asDate = Date.parse(i.pickupTime);
-    body.pickupScheduledAt = Number.isNaN(asDate)
-      ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-      : new Date(asDate).toISOString();
   }
   const res = await request<{ data: Record<string, unknown> }>("/orders", {
     method: "POST",
@@ -624,4 +620,295 @@ export async function removeWishlistByProduct(productId: string) {
 
 export async function clearWishlist() {
   await request("/wishlist", { method: "DELETE" });
+}
+
+/* ---------- contact / faq / track / returns ---------- */
+export async function submitContact(body: {
+  name: string;
+  email: string;
+  phone?: string;
+  subject: string;
+  message: string;
+}) {
+  return request<{ data: { id: string; status: string } }>("/contact", {
+    method: "POST",
+    json: body,
+  });
+}
+
+export type FaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+  category: string;
+  order: number;
+};
+
+export async function listFaqs(params?: { category?: string; q?: string }) {
+  const sp = new URLSearchParams();
+  if (params?.category) sp.set("category", params.category);
+  if (params?.q) sp.set("q", params.q);
+  const q = sp.toString();
+  const res = await request<{ data: FaqItem[] }>(`/faqs${q ? `?${q}` : ""}`);
+  return res.data ?? [];
+}
+
+export type TrackedOrder = {
+  id: string;
+  orderNumber: string;
+  status: string;
+  paymentStatus: string;
+  deliveryType: "DELIVERY" | "PICKUP";
+  items: { name: string; quantity: number; imageUrl?: string }[];
+  total: string;
+  scheduledAt?: string | null;
+  estimatedDelivery?: string | null;
+  events: { at: string | null; text: string }[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function trackOrder(orderId: string, email: string) {
+  const sp = new URLSearchParams({ orderId, email });
+  const res = await request<{ data: TrackedOrder }>(`/orders/track?${sp}`);
+  return res.data;
+}
+
+export type ReturnReason =
+  | "DAMAGED"
+  | "WRONG_ITEM"
+  | "NOT_AS_DESCRIBED"
+  | "QUALITY_ISSUE"
+  | "CHANGED_MIND"
+  | "OTHER";
+
+export type EligibleOrder = {
+  id: string;
+  orderNumber: string;
+  status: string;
+  total: string;
+  deliveredAt: string;
+  items: {
+    productId: string;
+    name: string;
+    sku: string;
+    quantity: number;
+    unitPrice: string;
+    imageUrl: string;
+  }[];
+};
+
+export type ReturnRequestRow = {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  items: {
+    productId: string;
+    name: string;
+    quantity: number;
+    unitPrice: string;
+    imageUrl: string;
+  }[];
+  reason: ReturnReason;
+  reasonLabel: string;
+  comments: string;
+  images: string[];
+  status: "PENDING" | "APPROVED" | "REJECTED" | "COMPLETED";
+  adminNotes: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function listEligibleReturnOrders() {
+  const res = await request<{ data: EligibleOrder[] }>("/returns/eligible");
+  return res.data ?? [];
+}
+
+export async function listMyReturns() {
+  const res = await request<{ data: ReturnRequestRow[] }>("/returns/my");
+  return res.data ?? [];
+}
+
+export async function getMyReturn(id: string) {
+  const res = await request<{ data: ReturnRequestRow }>(`/returns/${id}`);
+  return res.data;
+}
+
+export async function createReturnRequest(body: {
+  orderId: string;
+  reason: ReturnReason;
+  comments?: string;
+  itemProductIds: string[];
+  images?: string[];
+}) {
+  const res = await request<{ data: ReturnRequestRow }>("/returns", {
+    method: "POST",
+    json: body,
+  });
+  return res.data;
+}
+
+/* ---------- Admin: Returns ---------- */
+export type AdminReturnRow = ReturnRequestRow & {
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+};
+
+export async function adminListReturns(p: {
+  status?: string;
+  q?: string;
+  page?: number;
+  limit?: number;
+} = {}) {
+  const sp = new URLSearchParams();
+  if (p.status && p.status !== "ALL") sp.set("status", p.status);
+  if (p.q) sp.set("q", p.q);
+  if (p.page) sp.set("page", String(p.page));
+  if (p.limit) sp.set("limit", String(p.limit));
+  const qs = sp.toString();
+  const res = await request<{ data: { data: AdminReturnRow[]; meta: { page: number; limit: number; total: number; totalPages: number } } }>(
+    `/admin/returns${qs ? `?${qs}` : ""}`
+  );
+  return res.data;
+}
+
+export async function adminGetReturn(id: string) {
+  const res = await request<{ data: AdminReturnRow }>(`/admin/returns/${id}`);
+  return res.data;
+}
+
+export async function adminUpdateReturnStatus(
+  id: string,
+  body: { status: "PENDING" | "APPROVED" | "REJECTED" | "COMPLETED"; adminNotes?: string }
+) {
+  const res = await request<{ data: AdminReturnRow }>(`/admin/returns/${id}/status`, {
+    method: "PATCH",
+    json: body,
+  });
+  return res.data;
+}
+
+/* ---------- Admin: Contact Messages ---------- */
+export type ContactMessage = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+  status: "NEW" | "READ" | "REPLIED" | "ARCHIVED";
+  adminReply?: string;
+  repliedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function adminListContacts(p: {
+  status?: string;
+  q?: string;
+  page?: number;
+  limit?: number;
+} = {}) {
+  const sp = new URLSearchParams();
+  if (p.status && p.status !== "ALL") sp.set("status", p.status);
+  if (p.q) sp.set("q", p.q);
+  if (p.page) sp.set("page", String(p.page));
+  if (p.limit) sp.set("limit", String(p.limit));
+  const qs = sp.toString();
+  const res = await request<{ data: { data: ContactMessage[]; meta: { page: number; limit: number; total: number; totalPages: number } } }>(
+    `/admin/contact-messages${qs ? `?${qs}` : ""}`
+  );
+  return res.data;
+}
+
+export async function adminGetContact(id: string) {
+  const res = await request<{ data: ContactMessage }>(`/admin/contact-messages/${id}`);
+  return res.data;
+}
+
+export async function adminUpdateContactStatus(
+  id: string,
+  body: { status: "NEW" | "READ" | "REPLIED" | "ARCHIVED" }
+) {
+  const res = await request<{ data: ContactMessage }>(`/admin/contact-messages/${id}/status`, {
+    method: "PATCH",
+    json: body,
+  });
+  return res.data;
+}
+
+export async function adminSendContactReply(id: string, message: string) {
+  const res = await request<{ data: ContactMessage & { emailStatus?: string } }>(
+    `/admin/contact-messages/${id}/reply`,
+    {
+      method: "POST",
+      json: { message },
+    }
+  );
+  return res.data;
+}
+
+/* ---------- Admin: FAQs ---------- */
+export type AdminFaq = {
+  id: string;
+  question: string;
+  answer: string;
+  category: "Orders" | "Shipping" | "Payments" | "Returns" | "Account";
+  order: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export async function adminListFaqs(p: {
+  category?: string;
+  q?: string;
+  page?: number;
+  limit?: number;
+} = {}) {
+  const sp = new URLSearchParams();
+  if (p.category && p.category !== "ALL") sp.set("category", p.category);
+  if (p.q) sp.set("q", p.q);
+  if (p.page) sp.set("page", String(p.page));
+  if (p.limit) sp.set("limit", String(p.limit));
+  const qs = sp.toString();
+  const res = await request<{ data: { data: AdminFaq[]; meta: { page: number; limit: number; total: number; totalPages: number } } }>(
+    `/admin/faqs${qs ? `?${qs}` : ""}`
+  );
+  return res.data;
+}
+
+export async function adminGetFaq(id: string) {
+  const res = await request<{ data: AdminFaq }>(`/admin/faqs/${id}`);
+  return res.data;
+}
+
+export async function adminCreateFaq(body: {
+  question: string;
+  answer: string;
+  category: string;
+  order?: number;
+  isActive?: boolean;
+}) {
+  const res = await request<{ data: AdminFaq }>("/admin/faqs", { method: "POST", json: body });
+  return res.data;
+}
+
+export async function adminUpdateFaq(
+  id: string,
+  body: Partial<{ question: string; answer: string; category: string; order: number; isActive: boolean }>
+) {
+  const res = await request<{ data: AdminFaq }>(`/admin/faqs/${id}`, { method: "PUT", json: body });
+  return res.data;
+}
+
+export async function adminDeleteFaq(id: string) {
+  const res = await request<{ data: { id: string } }>(`/admin/faqs/${id}`, { method: "DELETE" });
+  return res.data;
+}
+
+export async function adminToggleFaq(id: string) {
+  const res = await request<{ data: AdminFaq }>(`/admin/faqs/${id}/toggle`, { method: "PATCH" });
+  return res.data;
 }

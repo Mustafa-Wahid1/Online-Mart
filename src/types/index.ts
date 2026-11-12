@@ -48,7 +48,7 @@ export type OrderDelivery = {
 };
 export type Order = {
   id: string; number: string; userId: string; customerName: string; type: FulfilmentType;
-  address: string | null; pickupTime: string | null; items: OrderItem[]; total: number;
+  address: string | null; scheduledAt: string | null; items: OrderItem[]; total: number;
   status: OrderStatus; paymentStatus: PaymentStatus; paymentId: string | null; cancelReason: string | null;
   createdAt: string; payDeadline: string; refundAt: string | null; events: OrderEvent[];
   /** Structured delivery location for admin map / rider */

@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -6,11 +7,14 @@ import {
   Boxes,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Package,
+  RotateCcw,
   ShoppingBag,
   Store,
   Tags,
   Users,
+  HelpCircle,
 } from "lucide-react";
 import { Logo } from "@/components/site/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -21,7 +25,11 @@ import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
 const NAV = [
+  [routes.admin.dashboard, "Dashboard", LayoutDashboard],
   [routes.admin.orders, "Orders", ShoppingBag],
+  [routes.admin.returns, "Returns", RotateCcw],
+  [routes.admin.contactMessages, "Messages", MessageSquare],
+  [routes.admin.faqs, "FAQs", HelpCircle],
   [routes.admin.customers, "Customers", Users],
   [routes.admin.categories, "Categories", Tags],
   [routes.admin.products, "Products", Package],
@@ -35,10 +43,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const logout = useAuthStore((s) => s.logout);
   const user = useAuthStore((s) => s.user);
 
+  // Lock document scroll while admin is open — only the content pane may scroll
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen bg-muted/40 md:grid md:grid-cols-[260px_1fr]">
-      <aside className="border-b border-border bg-card md:sticky md:top-0 md:flex md:h-screen md:flex-col md:border-b-0 md:border-r md:shadow-sm">
-        <div className="flex items-center justify-between gap-3 border-b border-border/60 px-5 py-4 md:block">
+    <div className="fixed inset-0 z-0 flex bg-muted/40 md:grid md:grid-cols-[260px_1fr]">
+      {/* Sidebar — never scrolls with page content */}
+      <aside className="flex shrink-0 flex-col border-b border-border bg-card md:h-full md:border-b-0 md:border-r md:shadow-sm">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 px-5 py-4 md:block">
           <Logo />
           <div className="mt-2 hidden items-center gap-2 md:flex">
             <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -60,7 +83,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         <nav
           aria-label="Admin"
-          className="flex gap-1 overflow-x-auto px-3 py-3 md:flex-1 md:flex-col md:overflow-y-auto md:pb-4"
+          className="flex gap-1 overflow-x-auto px-3 py-3 md:min-h-0 md:flex-1 md:flex-col md:overflow-y-auto md:pb-4"
         >
           {NAV.map(([href, label, Icon]) => {
             const active = path.startsWith(href);
@@ -83,7 +106,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="mt-auto hidden border-t border-border p-3 md:block">
+        <div className="mt-auto hidden shrink-0 border-t border-border p-3 md:block">
           <Button asChild variant="ghost" size="sm" className="w-full justify-start">
             <Link href={routes.home}>
               <Store className="size-4" /> View store
@@ -92,8 +115,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-border bg-card/90 px-4 py-3 backdrop-blur-md md:px-6">
+      {/* Main column */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Top bar — fixed, does not scroll */}
+        <header className="z-20 flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card/95 px-3 py-2.5 backdrop-blur-md sm:px-4 sm:py-3 md:px-6">
           <p className="hidden text-sm text-muted-foreground sm:block">
             Manage your store in real time
           </p>
@@ -124,7 +149,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <div className="flex-1 p-4 md:p-6">{children}</div>
+        {/* ONLY this region scrolls; scrollbar hidden */}
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -25,29 +25,29 @@ export default function CartPage() {
   return (
     <>
       <PageHero title="Shopping Cart" crumbs={[{ label: "Cart" }]}>{count > 0 && <p className="text-sm text-muted-foreground">{count} item{count > 1 ? "s" : ""} in your cart</p>}</PageHero>
-      <div className="mx-auto max-w-6xl px-5 pt-8">
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-5 sm:pt-8">
         <QueryBoundary q={cart} skeleton={<CartSkeleton />} isEmpty={(d) => d.length === 0} empty={<EmptyState icon={ShoppingCart} title="Your cart is empty" description="Looks like you haven’t added anything yet." action={<Button asChild><Link href={routes.shop}>Start shopping</Link></Button>} />}>
           {(lines) => {
             const subtotal = lines.reduce((a, l) => a + l.lineTotal, 0);
             const bad = lines.some((l) => l.qty > Math.min(l.product.qtyOnHand, l.product.maxQty));
             return (
               <>
-              <div className="grid items-start gap-7 lg:grid-cols-[1fr_340px]">
-                <ul className="divide-y divide-border rounded-2xl border border-border bg-card px-5">
+              <div className="grid items-start gap-5 sm:gap-7 lg:grid-cols-[1fr_340px]">
+                <ul className="divide-y divide-border rounded-2xl border border-border bg-card px-3 sm:px-5">
                   {lines.map((l, i) => {
                     const lim = Math.min(l.product.qtyOnHand, l.product.maxQty);
                     return (
-                      <Reveal as="li" key={l.product.id} variant="up" delay={Math.min(i, 6) * 45} className="grid grid-cols-[88px_1fr] gap-4 py-4 !border-0">
-                        <Link href={routes.product(l.product.id)}><ProductImage src={l.product.image} alt={l.product.name} className="h-22 border border-border" size={80} /></Link>
-                        <div className="space-y-2">
-                          <div className="flex items-start justify-between gap-3">
-                            <Link href={routes.product(l.product.id)} className="font-semibold hover:text-primary">{l.product.name}</Link>
-                            <button className="text-xs font-semibold text-destructive underline" aria-label={`Remove ${l.product.name}`} onClick={() => setQty.mutate({ productId: l.product.id, qty: 0 })}>Remove</button>
+                      <Reveal as="li" key={l.product.id} variant="up" delay={Math.min(i, 6) * 45} className="grid grid-cols-[64px_1fr] gap-3 py-4 !border-0 sm:grid-cols-[88px_1fr] sm:gap-4">
+                        <Link href={routes.product(l.product.id)}><ProductImage src={l.product.image} alt={l.product.name} className="h-16 border border-border sm:h-22" size={80} /></Link>
+                        <div className="min-w-0 space-y-2">
+                          <div className="flex items-start justify-between gap-2 sm:gap-3">
+                            <Link href={routes.product(l.product.id)} className="text-sm font-semibold hover:text-primary sm:text-base">{l.product.name}</Link>
+                            <button className="shrink-0 text-xs font-semibold text-destructive underline" aria-label={`Remove ${l.product.name}`} onClick={() => setQty.mutate({ productId: l.product.id, qty: 0 })}>Remove</button>
                           </div>
                           <p className="text-xs text-muted-foreground">{money(l.product.price)} /{l.product.unit} · {l.product.categoryName}</p>
-                          <div className="flex items-center justify-between">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <QtyStepper label={l.product.name} value={l.qty} max={lim} disabled={setQty.isPending} onChange={(n) => setQty.mutate({ productId: l.product.id, qty: n })} />
-                            <b>{money(l.lineTotal)}</b>
+                            <b className="text-sm sm:text-base">{money(l.lineTotal)}</b>
                           </div>
                           {l.qty > lim && <p className="text-xs font-semibold text-destructive">{lim ? `Only ${lim} available. Please reduce the quantity.` : "No longer available. Please remove it."}</p>}
                         </div>
@@ -55,7 +55,7 @@ export default function CartPage() {
                     );
                   })}
                 </ul>
-                <Reveal as="aside" variant="right" delay={80} className="space-y-3 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-4">
+                <Reveal as="aside" variant="right" delay={80} className="space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5 lg:sticky lg:top-4">
                   <h2 className="text-lg font-bold">Order Summary</h2>
                   <div className="flex justify-between text-sm"><span>Subtotal ({count} item{count > 1 ? "s" : ""})</span><b>{money(subtotal)}</b></div>
                   <div className="flex justify-between text-sm"><span>Shipping</span><b>$0.00</b></div>

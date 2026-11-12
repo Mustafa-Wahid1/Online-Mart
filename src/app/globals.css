@@ -76,7 +76,8 @@
 
 @layer base {
   * { border-color: var(--border); }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body { overflow-x: hidden; }
   /* Native <select> dropdown lists: follow the theme (otherwise white list + light text in dark mode). */
   option, optgroup { background-color: var(--card); color: var(--foreground); }
   body {

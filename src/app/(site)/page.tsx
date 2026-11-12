@@ -67,7 +67,7 @@ export default function HomePage() {
           className="pointer-events-none absolute -right-16 bottom-0 size-80 animate-blob bg-ring/20 blur-3xl [animation-delay:2s]"
         />
 
-        <div className="relative mx-auto grid max-w-6xl items-center px-5 md:grid-cols-2">
+        <div className="relative mx-auto grid max-w-6xl items-center px-4 sm:px-5 md:grid-cols-2">
           <div className="relative z-10 space-y-5 py-14 md:py-16">
             <Reveal variant="up" delay={0}>
               <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-card/80 px-3 py-1 text-xs font-semibold text-primary shadow-sm backdrop-blur">
@@ -81,7 +81,7 @@ export default function HomePage() {
               </h2>
             </Reveal>
             <Reveal variant="up" delay={140}>
-              <h1 className="text-4xl font-bold leading-[1.15] tracking-tight text-primary md:text-5xl">
+              <h1 className="text-3xl font-bold leading-[1.15] tracking-tight text-primary sm:text-4xl md:text-5xl">
                 100% Organic Foods Straight to Your Home
               </h1>
             </Reveal>
@@ -126,7 +126,7 @@ export default function HomePage() {
       </section>
 
       {/* ---------- FEATURE STRIP ---------- */}
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="mx-auto max-w-6xl px-4 sm:px-5">
         <ul className="relative z-10 -mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(([Icon, title, desc], i) => (
             <Reveal key={title} variant="up" delay={i * 70}>
@@ -145,7 +145,7 @@ export default function HomePage() {
       </div>
 
       {/* ---------- CATEGORIES ---------- */}
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="mx-auto max-w-6xl px-4 sm:px-5">
         <Reveal variant="up" className="mb-6 mt-16 text-center">
           <h2 className="title-underline text-2xl font-semibold md:text-3xl">
             Shop by Category
@@ -229,7 +229,7 @@ export default function HomePage() {
             className="size-full object-cover"
           />
         </div>
-        <div className="relative mx-auto grid min-h-56 max-w-6xl items-center px-5 md:grid-cols-2">
+        <div className="relative mx-auto grid min-h-56 max-w-6xl items-center px-4 sm:px-5 md:grid-cols-2">
           <div className="hidden md:block" />
           <Reveal variant="left" className="py-12">
             <p className="text-2xl font-semibold italic text-primary">Fresh this week</p>
@@ -250,7 +250,7 @@ export default function HomePage() {
       </section>
 
       {/* ---------- BEST SELLERS ---------- */}
-      <div className="mx-auto max-w-6xl px-5">
+      <div className="mx-auto max-w-6xl px-4 sm:px-5">
         <Reveal variant="up" className="mb-6 mt-16 text-center">
           <h2 className="title-underline text-2xl font-semibold md:text-3xl">
             Best Sellers
@@ -285,7 +285,7 @@ export default function HomePage() {
             maskLeft,
           )}
         />
-        <div className="relative mx-auto max-w-6xl px-5 py-14">
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-5 py-14">
           <Reveal variant="right" className="max-w-md">
             <h3 className="text-3xl font-semibold leading-tight text-primary md:text-4xl">
               Healthy Kids,
@@ -305,7 +305,7 @@ export default function HomePage() {
       </section>
 
       {/* ---------- TRUST ---------- */}
-      <div className="mx-auto max-w-6xl px-5 pb-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-5 pb-16">
         <Reveal variant="up" className="mt-16">
           <ul className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:grid-cols-2 lg:grid-cols-4">
             {TRUST.map(([Icon, t, d], i) => (

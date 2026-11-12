@@ -43,18 +43,18 @@ function Detail({ p }: { p: ProductView }) {
     }
   };
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-8 md:grid-cols-2">
+    <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 sm:gap-10 sm:px-5 sm:pt-8 md:grid-cols-2">
       <Reveal variant="left" delay={40}>
-        <div className="grid place-items-center rounded-3xl border border-border bg-[radial-gradient(circle_at_50%_50%,#edf3cf_0_50%,#fff_51%)] p-6 img-zoom">
-          <ProductImage src={p.image} alt={p.name} size={300} className="h-80 w-full bg-transparent" />
+        <div className="grid place-items-center rounded-2xl border border-border bg-[radial-gradient(circle_at_50%_50%,#edf3cf_0_50%,#fff_51%)] p-4 img-zoom sm:rounded-3xl sm:p-6">
+          <ProductImage src={p.image} alt={p.name} size={300} className="h-56 w-full bg-transparent sm:h-80" />
         </div>
       </Reveal>
       <Reveal variant="right" delay={100} className="space-y-4">
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           <span className="text-sm text-muted-foreground">{p.categoryName}</span>
-          <h1 className="text-3xl font-bold leading-tight">{p.name}</h1>
-          <div className="flex items-center gap-3">
-            <span className="text-3xl font-bold text-primary">
+          <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{p.name}</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-2xl font-bold text-primary sm:text-3xl">
               {money(p.price)}
               <small className="text-sm font-normal text-muted-foreground"> /{p.unit}</small>
             </span>

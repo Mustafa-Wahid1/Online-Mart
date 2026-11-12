@@ -70,12 +70,12 @@ export function ProductCard({ p }: { p: ProductView }) {
 
   return (
     <article className={cn(
-        "card-lift relative flex h-full flex-col gap-2 rounded-2xl border bg-card p-4 transition-colors",
+        "card-lift relative flex h-full flex-col gap-1.5 rounded-2xl border bg-card p-3 transition-colors sm:gap-2 sm:p-4",
         inCart > 0 ? "border-primary ring-2 ring-primary/20" : "border-border",
       )}
     >
       {inCart > 0 && (
-        <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground shadow-sm">
+        <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground shadow-sm sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[11px]">
           <Check className="size-3" />
           {inCart} in cart
         </span>
@@ -84,21 +84,21 @@ export function ProductCard({ p }: { p: ProductView }) {
         onClick={onToggleWish}
         aria-label={isFav ? "Remove from wishlist" : "Add to wishlist"}
         className={cn(
-          "absolute right-3 top-3 z-10 grid size-8 place-items-center rounded-full bg-background/80 backdrop-blur border border-border transition-colors hover:bg-background",
+          "absolute right-2 top-2 z-10 grid size-7 place-items-center rounded-full bg-background/80 backdrop-blur border border-border transition-colors hover:bg-background sm:right-3 sm:top-3 sm:size-8",
           isFav && "border-destructive text-destructive"
         )}
         disabled={addWish.isPending || removeWish.isPending}
       >
-        <Heart className={cn("size-4", isFav && "fill-current")} />
+        <Heart className={cn("size-3.5 sm:size-4", isFav && "fill-current")} />
       </button>
       <Link href={routes.product(p.id)} aria-label={p.name} className="img-zoom block">
-        <ProductImage src={p.image} alt={p.name} className="h-32" />
+        <ProductImage src={p.image} alt={p.name} className="h-28 sm:h-32" />
       </Link>
-      <span className="text-xs text-muted-foreground">{p.categoryName}</span>
-      <Link href={routes.product(p.id)} className="font-semibold leading-tight hover:text-primary">
+      <span className="text-[11px] text-muted-foreground sm:text-xs">{p.categoryName}</span>
+      <Link href={routes.product(p.id)} className="text-sm font-semibold leading-tight hover:text-primary sm:text-base">
         {p.name}
       </Link>
-      <p className="text-lg font-bold">
+      <p className="text-base font-bold sm:text-lg">
         {money(p.price)} <span className="text-xs font-normal text-muted-foreground">/{p.unit}</span>
       </p>
       <div className="flex flex-wrap items-center gap-2">

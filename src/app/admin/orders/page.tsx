@@ -38,17 +38,37 @@ export default function AdminOrdersPage() {
       <QueryBoundary q={orders} skeleton={<AdminOrdersSkeleton />} isEmpty={(d) => d.data.length === 0} empty={<EmptyState icon={ClipboardList} title="No orders found" description="Try another status or search term." />}>
         {(d) => (
           <div className={cn(orders.isPlaceholderData && "opacity-60")}>
-            <DataTable head={["Order", "Customer", "Type", "Status", "Payment", "Total", "Placed", "Action"]}>
+            <DataTable
+              className="text-xs [&_th]:px-2.5 [&_th]:py-2.5 [&_td]:px-2.5 [&_td]:py-2"
+              head={["Order", "Customer", "Type", "Status", "Payment", "Total", "Placed", "Action"]}
+            >
               {d.data.map((o) => {
                 const next = nextStatus(o);
                 return (
-                  <tr key={o.id}>
-                    <td><Link href={routes.admin.order(o.id)} className="font-bold text-primary hover:underline">{o.number}</Link></td>
-                    <td>{o.customerName}</td><td>{o.type === "DELIVERY" ? "Delivery" : "Pickup"}</td>
-                    <td><OrderStatusBadge status={o.status} /></td><td><PaymentBadge status={o.paymentStatus} /></td>
-                    <td className="font-semibold">{money(o.total)}</td><td className="text-muted-foreground">{fmtDate(o.createdAt)}</td>
+                  <tr key={o.id} className="text-xs">
+                    <td>
+                      <Link href={routes.admin.order(o.id)} className="font-semibold text-primary hover:underline">
+                        {o.number}
+                      </Link>
+                    </td>
+                    <td className="max-w-[140px] truncate" title={o.customerName || undefined}>
+                      {o.customerName || <span className="text-muted-foreground">—</span>}
+                    </td>
+                    <td className="whitespace-nowrap">{o.type === "DELIVERY" ? "Delivery" : "Pickup"}</td>
+                    <td><OrderStatusBadge status={o.status} /></td>
+                    <td><PaymentBadge status={o.paymentStatus} /></td>
+                    <td className="whitespace-nowrap font-semibold">{money(o.total)}</td>
+                    <td className="whitespace-nowrap text-muted-foreground">{fmtDate(o.createdAt)}</td>
                     <td className="whitespace-nowrap">
-                      {next ? <Button size="sm" variant="outline" disabled={advance.isPending} onClick={() => advance.mutate(o.id)}>{ORDER_STATUS[next].label}</Button> : <Button asChild size="sm" variant="ghost"><Link href={routes.admin.order(o.id)}>View</Link></Button>}
+                      {next ? (
+                        <Button size="sm" variant="outline" className="h-7 px-2 text-[11px]" disabled={advance.isPending} onClick={() => advance.mutate(o.id)}>
+                          {ORDER_STATUS[next].label}
+                        </Button>
+                      ) : (
+                        <Button asChild size="sm" variant="ghost" className="h-7 px-2 text-[11px]">
+                          <Link href={routes.admin.order(o.id)}>View</Link>
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 );

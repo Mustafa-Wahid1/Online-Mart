@@ -25,7 +25,7 @@ export default function OrderDetailPage() {
   return (
     <>
       <PageHero title={q.data?.number ?? "Order"} crumbs={[{ label: "My Orders", href: routes.orders }, { label: q.data?.number ?? "Order" }]}>{q.data && <p className="text-sm text-muted-foreground">Placed on {fmtDate(q.data.createdAt)}</p>}</PageHero>
-      <div className="mx-auto max-w-6xl px-5 pt-8"><Reveal variant="up" delay={40}>
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-5 sm:pt-8"><Reveal variant="up" delay={40}>
         <QueryBoundary q={q} skeleton={<OrderDetailSkeleton />}>
           {(o) => {
             const canCancel = o.status === "PENDING" || o.status === "CONFIRMED";
@@ -49,7 +49,7 @@ export default function OrderDetailPage() {
                   <div className="flex justify-between text-sm"><span>Subtotal</span><b>{money(o.total)}</b></div>
                   <div className="flex justify-between text-sm"><span>Shipping</span><b>$0.00</b></div>
                   <div className="flex justify-between border-t border-border pt-3 text-lg"><b>Total</b><b className="text-primary">{money(o.total)}</b></div>
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 border-t border-border pt-3 text-sm"><dt className="text-muted-foreground">{o.type === "DELIVERY" ? "Delivery to" : "Pickup time"}</dt><dd className="font-semibold">{o.type === "DELIVERY" ? o.address : o.pickupTime}</dd><dt className="text-muted-foreground">Payment</dt><dd className="font-semibold">{o.paymentId ?? "Not paid yet"}</dd></dl>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1 border-t border-border pt-3 text-sm"><dt className="text-muted-foreground">{o.type === "DELIVERY" ? "Delivery to" : "Pickup time"}</dt><dd className="font-semibold">{o.type === "DELIVERY" ? o.address : o.scheduledAt ? fmtDate(o.scheduledAt) : "—"}</dd>{o.type === "DELIVERY" && o.scheduledAt && (<><dt className="text-muted-foreground">Delivery time</dt><dd className="font-semibold">{fmtDate(o.scheduledAt)}</dd></>)}<dt className="text-muted-foreground">Payment</dt><dd className="font-semibold">{o.paymentId ?? "Not paid yet"}</dd></dl>
                   {o.status === "PENDING" && <Button asChild size="lg" className="w-full"><Link href={routes.payment(o.id)}>Pay now</Link></Button>}
                   {canCancel && <Button variant="destructive" className="w-full" onClick={() => setOpen(true)}>Cancel order</Button>}
                   {preparing && <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">This order is already being prepared and can’t be cancelled.</p>}

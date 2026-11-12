@@ -22,7 +22,7 @@ export function PageHero({
         aria-hidden
         className="absolute -bottom-20 left-10 size-40 animate-blob rounded-full bg-ring/20 blur-2xl [animation-delay:1.5s]"
       />
-      <div className="relative mx-auto max-w-6xl px-5 py-8">
+      <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8">
         <Reveal variant="fade" delay={0}>
           <nav
             aria-label="Breadcrumb"
@@ -46,7 +46,7 @@ export function PageHero({
           </nav>
         </Reveal>
         <Reveal variant="up" delay={60}>
-          <h1 className="mt-1 text-3xl font-bold text-primary md:text-4xl">{title}</h1>
+          <h1 className="mt-1 text-2xl font-bold text-primary sm:text-3xl md:text-4xl">{title}</h1>
         </Reveal>
         {children}
       </div>
