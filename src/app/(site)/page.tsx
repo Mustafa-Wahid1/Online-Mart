@@ -157,56 +157,61 @@ export default function HomePage() {
 
         <QueryBoundary q={cats} skeleton={<CategoryScrollSkeleton />}>
           {(list) => {
+            const all = list ?? [];
             // Categories without an image are hidden on the home page only
             // (old categories with a local CAT_IMG fallback still show).
-            const tops = (list ?? []).filter(
+            const tops = all.filter(
               (c) => c.depth === 0 && (hasRealImage(c.image) || !!CAT_IMG[c.id]),
             );
+            // Parent categories often have products only in children —
+            // sum own + direct children so the count is accurate.
+            const totalCount = (c: (typeof tops)[number]) =>
+              (c.productCount ?? 0) +
+              all
+                .filter((k) => k.parentId === c.id)
+                .reduce((sum, k) => sum + (k.productCount ?? 0), 0);
+            // Duplicate list for seamless infinite marquee loop
+            const loop = tops.length > 0 ? [...tops, ...tops] : [];
             return (
-              <div className="relative">
-                <div
-                  className="category-scroll flex gap-4 overflow-x-auto pb-3 pt-1 snap-x snap-mandatory scroll-smooth"
-                  role="list"
-                  aria-label="Product categories"
-                >
-                  {tops.map((c, i) => {
+              <div className="category-marquee relative overflow-hidden pb-3 pt-1" role="list" aria-label="Product categories">
+                <div className="category-marquee-track flex w-max gap-4">
+                  {loop.map((c, i) => {
                     const fallback = CAT_IMG[c.id];
                     const src =
                       (c.image && c.image !== "/images/placeholder.svg" ? c.image : null) ||
                       (fallback ? `/images/${fallback}.jpg` : "/images/placeholder.svg");
+                    // Second half is aria-hidden duplicate for the loop
+                    const isDup = i >= tops.length;
+                    const count = totalCount(c);
                     return (
-                      <Reveal key={c.id} variant="scale" delay={Math.min(i, 8) * 50} className="snap-start shrink-0">
-                        <Link
-                          href={`${routes.shop}?category=${c.id}`}
-                          className="card-lift img-zoom group flex w-[7.5rem] flex-col items-center gap-3 rounded-2xl border border-border bg-card p-4 text-center sm:w-32"
-                          role="listitem"
-                        >
-                          <div className="relative size-20 overflow-hidden rounded-full bg-muted ring-2 ring-primary/10 transition group-hover:ring-primary/40">
-                            <Image
-                              src={src}
-                              alt={c.name}
-                              width={80}
-                              height={80}
-                              className="size-full object-cover"
-                              unoptimized
-                            />
-                          </div>
-                          <span className="line-clamp-2 text-sm font-semibold group-hover:text-primary">
-                            {c.name}
-                          </span>
-                          {c.productCount > 0 && (
-                            <span className="text-[10px] text-muted-foreground">{c.productCount} items</span>
-                          )}
-                        </Link>
-                      </Reveal>
+                      <Link
+                        key={`${c.id}-${i}`}
+                        href={`${routes.shop}?category=${c.id}`}
+                        className="card-lift img-zoom group flex w-[7.5rem] shrink-0 flex-col items-center gap-3 rounded-2xl border border-border bg-card p-4 text-center sm:w-32"
+                        role={isDup ? undefined : "listitem"}
+                        aria-hidden={isDup || undefined}
+                        tabIndex={isDup ? -1 : undefined}
+                      >
+                        <div className="relative size-20 overflow-hidden rounded-full bg-muted ring-2 ring-primary/10 transition group-hover:ring-primary/40">
+                          <Image
+                            src={src}
+                            alt={isDup ? "" : c.name}
+                            width={80}
+                            height={80}
+                            className="size-full object-cover"
+                            unoptimized
+                          />
+                        </div>
+                        <span className="line-clamp-2 text-sm font-semibold group-hover:text-primary">
+                          {c.name}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {count} items
+                        </span>
+                      </Link>
                     );
                   })}
                 </div>
-                {tops.length > 4 && (
-                  <p className="mt-2 text-center text-xs text-muted-foreground md:hidden">
-                    Swipe to see all categories →
-                  </p>
-                )}
               </div>
             );
           }}

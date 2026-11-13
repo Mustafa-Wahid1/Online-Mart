@@ -145,7 +145,16 @@ export function SiteHeader() {
     const s = p.toString();
     router.push(s ? `${routes.shop}?${s}` : routes.shop);
   };
-  const links = [["Home", routes.home], ["Shop", routes.shop], ["My Orders", routes.orders], ["Profile", routes.profile]] as const;
+  const links = [
+    ["Home", routes.home],
+    ["Shop", routes.shop],
+    ["My Orders", routes.orders],
+    ["Profile", routes.profile],
+    ["Track Order", routes.trackOrder],
+    ["Returns", routes.returns],
+    ["FAQ", routes.faq],
+    ["Contact Us", routes.contact],
+  ] as const;
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:gap-x-6 sm:gap-y-3 sm:px-5 sm:py-3">

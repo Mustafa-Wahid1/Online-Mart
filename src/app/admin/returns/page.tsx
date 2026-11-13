@@ -45,7 +45,10 @@ export default function AdminReturnsPage() {
 
   return (
     <>
-      <AdminTitle title="Returns" subtitle="Review and manage customer return requests." />
+      <AdminTitle
+        title="Returns"
+        subtitle="Return requests submitted by customers. Open a request to approve, reject or complete it."
+      />
 
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="relative w-full sm:w-72">
@@ -95,23 +98,21 @@ export default function AdminReturnsPage() {
           <div>
             <DataTable
               className="text-xs [&_th]:px-2.5 [&_th]:py-2.5 [&_td]:px-2.5 [&_td]:py-2"
-              head={["Return", "Order", "Customer", "Reason", "Status", "Date"]}
+              head={["Order", "Customer", "Reason", "Items", "Status", "Date"]}
             >
               {d.data.map((r) => (
-                <tr key={r.id} className="text-xs">
+                <tr key={r.id} className={cn("text-xs", r.status === "PENDING" && "bg-amber-500/5 font-medium")}>
                   <td>
                     <Link
                       href={routes.admin.return(r.id)}
                       className="font-semibold text-primary hover:underline"
                     >
-                      #{r.id.slice(-6).toUpperCase()}
+                      #{r.orderNumber}
                     </Link>
                   </td>
-                  <td className="font-medium">{r.orderNumber}</td>
-                  <td className="max-w-[140px] truncate" title={r.customerName}>
-                    {r.customerName || "—"}
-                  </td>
-                  <td className="max-w-[160px] truncate">{r.reasonLabel}</td>
+                  <td className="max-w-[180px] truncate">{r.customerName || r.customerEmail || "—"}</td>
+                  <td className="max-w-[180px] truncate">{r.reasonLabel || r.reason}</td>
+                  <td>{r.items?.reduce((n, i) => n + i.quantity, 0) ?? 0}</td>
                   <td>
                     <Badge variant="secondary" className={cn("text-[10px]", STATUS_STYLE[r.status])}>
                       {r.status}

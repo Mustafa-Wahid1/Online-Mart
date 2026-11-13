@@ -23,7 +23,12 @@ function hrefFor(n: AppNotification, role: Role): string | null {
   const orderId = typeof n.data?.orderId === "string" ? n.data.orderId : undefined;
   const productId = typeof n.data?.productId === "string" ? n.data.productId : undefined;
 
+  const returnId = typeof n.data?.returnId === "string" ? n.data.returnId : undefined;
+  const contactId = typeof n.data?.contactId === "string" ? n.data.contactId : undefined;
+
   if (role === "ADMIN") {
+    if (n.type === "ADMIN_RETURN_REQUESTED") return returnId ? routes.admin.return(returnId) : routes.admin.returns;
+    if (n.type === "ADMIN_CONTACT_MESSAGE") return contactId ? routes.admin.contactMessage(contactId) : routes.admin.contactMessages;
     if (n.type === "ADMIN_NEW_CUSTOMER") return routes.admin.customers;
     if (n.type === "ADMIN_LOW_STOCK" || n.type === "ADMIN_OUT_OF_STOCK") return routes.admin.inventory;
     if (orderId) return routes.admin.order(orderId);
@@ -39,6 +44,10 @@ function hrefFor(n: AppNotification, role: Role): string | null {
     case "CART_LOW_STOCK":
     case "CART_OUT_OF_STOCK":
       return productId ? routes.product(productId) : null;
+    case "RETURN_STATUS":
+      return routes.returns;
+    case "CONTACT_REPLIED":
+      return routes.contact;
     case "PROFILE_UPDATED":
       return routes.profile;
     case "ADDRESS_UPDATED":

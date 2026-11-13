@@ -13,8 +13,9 @@ import { Input, Textarea } from "@/components/ui/input";
 import { contactSchema, type ContactForm } from "@/modules/zod";
 import { submitContact } from "@/lib/networking/client";
 import { errMsg } from "@/lib/api-error";
+import { BlockAdmin } from "@/components/shared/block-admin";
 
-export default function ContactPage() {
+function ContactPageContent() {
   const {
     register,
     handleSubmit,
@@ -118,5 +119,13 @@ export default function ContactPage() {
         </Reveal>
       </div>
     </>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <BlockAdmin>
+      <ContactPageContent />
+    </BlockAdmin>
   );
 }

@@ -58,9 +58,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-0 flex bg-muted/40 md:grid md:grid-cols-[260px_1fr]">
+    <div className="fixed inset-0 z-0 flex flex-col bg-muted/40 md:grid md:grid-cols-[260px_1fr]">
       {/* Sidebar — never scrolls with page content */}
-      <aside className="flex shrink-0 flex-col border-b border-border bg-card md:h-full md:border-b-0 md:border-r md:shadow-sm">
+      <aside className="flex min-w-0 shrink-0 flex-col border-b border-border bg-card md:h-full md:border-b-0 md:border-r md:shadow-sm">
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 px-5 py-4 md:block">
           <Logo />
           <div className="mt-2 hidden items-center gap-2 md:flex">
@@ -86,7 +86,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           className="flex gap-1 overflow-x-auto px-3 py-3 md:min-h-0 md:flex-1 md:flex-col md:overflow-y-auto md:pb-4"
         >
           {NAV.map(([href, label, Icon]) => {
-            const active = path.startsWith(href);
+            const active = href === routes.admin.dashboard ? path === href : path.startsWith(href);
             return (
               <Link
                 key={href}

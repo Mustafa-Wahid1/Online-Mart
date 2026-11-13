@@ -79,12 +79,24 @@ export function mapAddress(raw: Record<string, unknown>): Address {
 }
 
 export function mapCategory(raw: Record<string, unknown>): CategoryRow {
+  // Support common API shapes: productCount, productsCount, _count.products, count
+  const nestedCount =
+    raw._count && typeof raw._count === "object"
+      ? Number(
+          (raw._count as Record<string, unknown>).products ??
+            (raw._count as Record<string, unknown>).product ??
+            0,
+        )
+      : 0;
+  const productCount = Number(
+    raw.productCount ?? raw.productsCount ?? raw.count ?? nestedCount ?? 0,
+  );
   return {
     id: String(raw.id ?? raw._id),
     name: String(raw.name ?? ""),
     parentId: raw.parentId ? String(raw.parentId) : null,
     active: raw.isActive !== undefined ? Boolean(raw.isActive) : Boolean(raw.active ?? true),
-    productCount: Number(raw.productCount ?? 0),
+    productCount: Number.isFinite(productCount) ? productCount : 0,
     childCount: Number(raw.childCount ?? 0),
     depth: (Number(raw.depth ?? 0) === 1 ? 1 : 0) as 0 | 1,
     image: resolveImageUrl(String(raw.imageUrl ?? raw.image ?? "")),

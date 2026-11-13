@@ -45,6 +45,11 @@ export default function AdminReturnDetailPage() {
       toast.success("Return updated");
       qc.invalidateQueries({ queryKey: ["admin", "return", id] });
       qc.invalidateQueries({ queryKey: ["admin", "returns"] });
+      // Completing a return refunds the order, restocks items and updates customer totals.
+      qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      qc.invalidateQueries({ queryKey: ["inventory"] });
+      qc.invalidateQueries({ queryKey: ["ledger"] });
+      qc.invalidateQueries({ queryKey: ["customers"] });
     },
     onError: (e) => toast.error("Update failed", { description: errMsg(e) }),
   });
@@ -186,9 +191,25 @@ export default function AdminReturnDetailPage() {
                 </div>
               )}
               {r.status === "APPROVED" && (
-                <Button disabled={update.isPending} onClick={() => setStatus("COMPLETED")}>
-                  Mark as Completed
-                </Button>
+                <div className="space-y-2">
+                  <Button className="w-full" disabled={update.isPending} onClick={() => setStatus("COMPLETED")}>
+                    Complete &amp; refund
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    This refunds the customer through the payment gateway, updates the order&apos;s payment status and
+                    puts resellable items back in stock. Items returned as damaged or poor quality are not restocked. It
+                    cannot be undone.
+                  </p>
+                </div>
+              )}
+              {r.status === "COMPLETED" && r.refundAmount != null && (
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">
+                  <p className="font-semibold text-emerald-700">Refunded {money(toPence(r.refundAmount))}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {r.refundedAt ? fmtDate(r.refundedAt) : ""}
+                    {r.restocked ? " · Items restocked" : " · Items not restocked"}
+                  </p>
+                </div>
               )}
               {(r.status === "REJECTED" || r.status === "COMPLETED") && (
                 <Button

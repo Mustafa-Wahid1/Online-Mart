@@ -551,6 +551,23 @@ export async function adminListOrders(p: {
   return mapPaged(res, mapOrder);
 }
 
+/** Number of orders per status, straight from the database (dashboard pipeline). */
+export async function adminOrderStatusCounts(): Promise<Record<OrderStatus, number>> {
+  const res = await request<{ data: Record<string, number> }>("/admin/orders/status-counts");
+  const raw = res.data ?? {};
+  const keys: OrderStatus[] = [
+    "PENDING",
+    "CONFIRMED",
+    "PROCESSING",
+    "READY_FOR_PICKUP",
+    "READY_FOR_DELIVERY",
+    "DELIVERED",
+    "CANCELLED",
+    "REFUND_PENDING",
+  ];
+  return Object.fromEntries(keys.map((k) => [k, Number(raw[k] ?? 0)])) as Record<OrderStatus, number>;
+}
+
 export async function adminGetOrder(id: string): Promise<Order> {
   const res = await request<{ data: Record<string, unknown> }>(`/admin/orders/${id}`);
   return mapOrder(res.data);
@@ -715,6 +732,9 @@ export type ReturnRequestRow = {
   images: string[];
   status: "PENDING" | "APPROVED" | "REJECTED" | "COMPLETED";
   adminNotes: string;
+  refundAmount?: string | null;
+  refundedAt?: string | null;
+  restocked?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -754,6 +774,20 @@ export type AdminReturnRow = ReturnRequestRow & {
   customerEmail?: string;
   customerPhone?: string;
 };
+
+export type ReturnStatusCounts = { PENDING: number; APPROVED: number; REJECTED: number; COMPLETED: number };
+
+/** Number of return requests per status (dashboard pipeline). */
+export async function adminReturnStatusCounts(): Promise<ReturnStatusCounts> {
+  const res = await request<{ data: Partial<ReturnStatusCounts> }>("/admin/returns/status-counts");
+  const d = res.data ?? {};
+  return {
+    PENDING: Number(d.PENDING ?? 0),
+    APPROVED: Number(d.APPROVED ?? 0),
+    REJECTED: Number(d.REJECTED ?? 0),
+    COMPLETED: Number(d.COMPLETED ?? 0),
+  };
+}
 
 export async function adminListReturns(p: {
   status?: string;

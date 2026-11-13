@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { connectSocket, disconnectSocket } from "@/lib/socket";
+import { bindNotificationSoundUnlock, playNotificationSound } from "@/lib/notification-sound";
 import { addNotificationToCache, type AppNotification } from "@/services/notifications";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -78,6 +79,21 @@ function syncData(qc: QueryClient, n: AppNotification) {
       inv(qc, "customers");
       break;
 
+    // Returns
+    case "ADMIN_RETURN_REQUESTED":
+      qc.invalidateQueries({ queryKey: ["admin", "returns"] });
+      break;
+    case "RETURN_STATUS":
+      inv(qc, "returns");
+      inv(qc, "orders");
+      inv(qc, "order", orderId);
+      break;
+
+    // Contact messages
+    case "ADMIN_CONTACT_MESSAGE":
+      qc.invalidateQueries({ queryKey: ["admin", "contacts"] });
+      break;
+
     // C8: address changes
     case "ADDRESS_UPDATED":
       inv(qc, "addresses");
@@ -107,6 +123,7 @@ export function RealtimeProvider() {
 
   useEffect(() => {
     if (!hydrated || !token || !uid) return;
+    bindNotificationSoundUnlock();
     const socket = connectSocket();
     let connectedBefore = false;
 
@@ -121,6 +138,7 @@ export function RealtimeProvider() {
     const onNew = (n: AppNotification) => {
       if (!n || !n.id) return;
       if (!addNotificationToCache(qc, uid, n)) return;
+      playNotificationSound();
       showToast(n);
       syncData(qc, n);
     };

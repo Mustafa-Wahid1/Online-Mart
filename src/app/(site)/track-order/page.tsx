@@ -17,8 +17,9 @@ import { trackOrderSchema, type TrackOrderForm } from "@/modules/zod";
 import { trackOrder, type TrackedOrder } from "@/lib/networking/client";
 import { errMsg } from "@/lib/api-error";
 import type { Order } from "@/types";
+import { BlockAdmin } from "@/components/shared/block-admin";
 
-export default function TrackOrderPage() {
+function TrackOrderPageContent() {
   const [result, setResult] = useState<TrackedOrder | null>(null);
   const {
     register,
@@ -126,5 +127,13 @@ export default function TrackOrderPage() {
         )}
       </div>
     </>
+  );
+}
+
+export default function TrackOrderPage() {
+  return (
+    <BlockAdmin>
+      <TrackOrderPageContent />
+    </BlockAdmin>
   );
 }

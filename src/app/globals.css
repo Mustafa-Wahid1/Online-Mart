@@ -76,16 +76,41 @@
 
 @layer base {
   * { border-color: var(--border); }
-  html { scroll-behavior: smooth; overflow-x: hidden; }
-  body { overflow-x: hidden; }
-  /* Native <select> dropdown lists: follow the theme (otherwise white list + light text in dark mode). */
-  option, optgroup { background-color: var(--card); color: var(--foreground); }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+    /* Hide scrollbar — scroll still works */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE / old Edge */
+  }
+  html::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Edge */
+    width: 0;
+    height: 0;
+  }
   body {
+    overflow-x: hidden;
+    max-width: 100%;
+    width: 100%;
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  /* Prevent media from causing horizontal overflow */
+  img, video, iframe, embed, object {
+    max-width: 100%;
+  }
+  /* Native <select> dropdown lists: follow the theme (otherwise white list + light text in dark mode). */
+  option, optgroup { background-color: var(--card); color: var(--foreground); }
   ::selection {
     background: color-mix(in srgb, var(--primary) 28%, transparent);
     color: var(--foreground);
@@ -296,14 +321,35 @@
   }
 }
 
-/* Horizontal category strip — scrollable, scrollbar hidden */
+/* Horizontal category strip — auto infinite marquee */
+@keyframes category-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.category-marquee {
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+.category-marquee-track {
+  animation: category-marquee 35s linear infinite;
+  will-change: transform;
+}
+.category-marquee:hover .category-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-marquee-track {
+    animation: none;
+  }
+}
+/* Keep old class for any other uses */
 .category-scroll {
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge legacy */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .category-scroll::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge */
+  display: none;
   height: 0;
   width: 0;
 }

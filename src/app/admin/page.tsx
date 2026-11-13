@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import {
   Banknote,
@@ -30,7 +30,7 @@ import * as api from "@/lib/networking/client";
 import { useAuthReady } from "@/hooks/use-auth-ready";
 import { useAdminOrders } from "@/services/orders";
 import { useAuthStore } from "@/stores/auth-store";
-import type { Order, OrderStatus, Paged } from "@/types";
+import type { OrderStatus } from "@/types";
 
 type BadgeTone = NonNullable<React.ComponentProps<typeof Badge>["tone"]>;
 
@@ -206,19 +206,18 @@ export default function AdminDashboardPage() {
 
   const orders = useAdminOrders({ page: 1 });
 
-  // One lightweight query per status gives exact totals for the pipeline.
-  // The "admin-orders" prefix means live order events refresh these too.
-  const statusQueries = useQueries({
-    queries: STATUSES.map((status) => ({
-      queryKey: ["admin-orders", "count", status],
-      queryFn: () => api.adminListOrders({ status, page: 1 }),
-      select: (d: Paged<Order>) => d.meta.total,
-      enabled: ready,
-      staleTime: 30_000,
-    })),
+  // One request returns the exact count for every status.
+  // The "admin-orders" prefix means live order events refresh this too.
+  const statusCounts = useQuery({
+    queryKey: ["admin-orders", "status-counts"],
+    queryFn: () => api.adminOrderStatusCounts(),
+    enabled: ready,
+    staleTime: 30_000,
   });
-  const countsLoading = statusQueries.some((q) => q.isLoading);
-  const byStatus = Object.fromEntries(STATUSES.map((s, i) => [s, statusQueries[i]?.data ?? 0])) as Record<OrderStatus, number>;
+  const countsLoading = statusCounts.isLoading;
+  const byStatus = Object.fromEntries(
+    STATUSES.map((s) => [s, statusCounts.data?.[s] ?? 0]),
+  ) as Record<OrderStatus, number>;
   const sum = (list: OrderStatus[]) => list.reduce((n, s) => n + byStatus[s], 0);
 
   const customers = useQuery({
@@ -234,6 +233,12 @@ export default function AdminDashboardPage() {
     select: (d) => d.meta.total,
     enabled: ready,
     staleTime: 60_000,
+  });
+  const returnCounts = useQuery({
+    queryKey: ["admin", "returns", "status-counts"],
+    queryFn: () => api.adminReturnStatusCounts(),
+    enabled: ready,
+    staleTime: 30_000,
   });
   const pendingReturns = useQuery({
     queryKey: ["admin", "returns", { status: "PENDING", page: 1 }],
@@ -338,6 +343,36 @@ export default function AdminDashboardPage() {
               </dl>
             </>
           )}
+
+          {/* Returns & refunds: a return does not change the order's own status, so it is tracked here. */}
+          <div className="mt-6 border-t border-border pt-5">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm font-semibold">Returns &amp; refunds</p>
+              <PanelLink href={routes.admin.returns}>View returns</PanelLink>
+            </div>
+            {returnCounts.isLoading ? (
+              <Skeleton className="mt-3 h-12 w-full" />
+            ) : (
+              <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+                {(
+                  [
+                    ["Pending", returnCounts.data?.PENDING ?? 0, "bg-amber-500"],
+                    ["Approved", returnCounts.data?.APPROVED ?? 0, "bg-sky-500"],
+                    ["Completed (refunded)", returnCounts.data?.COMPLETED ?? 0, "bg-emerald-600"],
+                    ["Rejected", returnCounts.data?.REJECTED ?? 0, "bg-rose-500"],
+                  ] as const
+                ).map(([label, n, bar]) => (
+                  <div key={label}>
+                    <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <span className={cn("size-2.5 shrink-0 rounded-full", bar)} aria-hidden />
+                      {label}
+                    </dt>
+                    <dd className="mt-1 text-2xl font-semibold tabular-nums">{n.toLocaleString()}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
         </div>
       </Panel>
 
