@@ -24,7 +24,7 @@ export function useWishlist() {
   const user = useAuthStore((s) => s.user);
   return useQuery({
     queryKey: ["wishlist", user?.id],
-    queryFn: api.getWishlist,
+    queryFn: async () => (await api.getWishlist()) as { items: WishlistItem[] },
     enabled: user?.role === "CUSTOMER",
   });
 }

@@ -15,12 +15,12 @@ import { cn, fmtDate } from "@/lib/utils";
 import * as api from "@/lib/networking/client";
 import { useAuthReady } from "@/hooks/use-auth-ready";
 
-const STATUS_STYLE: Record<string, string> = {
-  PENDING: "bg-amber-500/15 text-amber-700",
-  APPROVED: "bg-primary/15 text-primary",
-  REJECTED: "bg-destructive/15 text-destructive",
-  COMPLETED: "bg-emerald-500/15 text-emerald-700",
-};
+const STATUS_TONE = {
+  PENDING: "warning",
+  APPROVED: "info",
+  REJECTED: "danger",
+  COMPLETED: "success",
+} as const;
 
 export default function AdminReturnsPage() {
   const ready = useAuthReady();
@@ -114,7 +114,7 @@ export default function AdminReturnsPage() {
                   <td className="max-w-[180px] truncate">{r.reasonLabel || r.reason}</td>
                   <td>{r.items?.reduce((n, i) => n + i.quantity, 0) ?? 0}</td>
                   <td>
-                    <Badge variant="secondary" className={cn("text-[10px]", STATUS_STYLE[r.status])}>
+                    <Badge tone={STATUS_TONE[r.status as keyof typeof STATUS_TONE] ?? "neutral"} className="text-[10px]">
                       {r.status}
                     </Badge>
                   </td>

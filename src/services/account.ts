@@ -45,7 +45,7 @@ export function useAddresses() {
     retry: 1,
   });
 }
-function useAddressMutation<V>(fn: (v: V) => Promise<unknown>) {
+function useAddressMutation<V, R>(fn: (v: V) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,

@@ -124,7 +124,7 @@ export default function AdminContactMessagesPage() {
                   <td className="max-w-[160px] truncate">{m.email}</td>
                   <td className="max-w-[200px] truncate">{m.subject}</td>
                   <td>
-                    <Badge variant="secondary" className={cn("text-[10px]", STATUS_STYLE[m.status])}>
+                    <Badge className={cn("text-[10px]", STATUS_STYLE[m.status])}>
                       {m.status}
                     </Badge>
                   </td>

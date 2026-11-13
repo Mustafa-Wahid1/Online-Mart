@@ -29,7 +29,7 @@ const CATEGORIES = ["Orders", "Shipping", "Payments", "Returns", "Account"] as c
 const emptyForm = {
   question: "",
   answer: "",
-  category: "Orders" as const,
+  category: "Orders" as (typeof CATEGORIES)[number],
   order: 0,
   isActive: true,
 };
@@ -186,7 +186,6 @@ export default function AdminFaqsPage() {
                       className="focus:outline-none"
                     >
                       <Badge
-                        variant="secondary"
                         className={cn(
                           "cursor-pointer text-[10px]",
                           f.isActive ? "bg-emerald-500/15 text-emerald-700" : "bg-muted text-muted-foreground",

@@ -159,7 +159,7 @@ export default function AdminContactDetailPage() {
           <Card>
             <CardTitle className="mb-4">Status</CardTitle>
             <div className="space-y-4">
-              <Badge variant="secondary" className={cn("text-xs", STATUS_STYLE[m.status] || "")}>
+              <Badge className={cn("text-xs", STATUS_STYLE[m.status] || "")}>
                 {m.status}
               </Badge>
 
