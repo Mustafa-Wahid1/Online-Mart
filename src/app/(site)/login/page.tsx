@@ -55,7 +55,6 @@ function LoginContent() {
         <p className="-mt-2 text-right text-sm"><Link href={next ? `${routes.forgotPassword}?next=${encodeURIComponent(next)}` : routes.forgotPassword} className="font-semibold text-primary">Forgot password?</Link></p>
         <Button type="submit" size="lg" className="w-full" disabled={login.isPending}>{login.isPending ? "Logging in…" : "Log in"}</Button>
         <p className="text-center text-sm text-muted-foreground">New here? <Link href={next ? `${routes.register}?next=${encodeURIComponent(next)}` : routes.register} className="font-bold text-primary">Create an account</Link></p>
-        <div className="rounded-xl border border-border bg-muted p-4 text-xs text-muted-foreground"><p>Use your OnlineMart account credentials. Seed an admin via the backend <code className="text-foreground">npm run seed</code>.</p></div>
       </form>
     </AuthShell></Reveal>
   );

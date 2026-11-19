@@ -17,7 +17,7 @@ import { trackOrderSchema, type TrackOrderForm } from "@/modules/zod";
 import { trackOrder, type TrackedOrder } from "@/lib/networking/client";
 import { errMsg } from "@/lib/api-error";
 import type { Order } from "@/types";
-import { BlockAdmin } from "@/components/shared/block-admin";
+import { AuthGuard } from "@/components/shared/auth-guard";
 
 function TrackOrderPageContent() {
   const [result, setResult] = useState<TrackedOrder | null>(null);
@@ -132,8 +132,8 @@ function TrackOrderPageContent() {
 
 export default function TrackOrderPage() {
   return (
-    <BlockAdmin>
+    <AuthGuard role="CUSTOMER">
       <TrackOrderPageContent />
-    </BlockAdmin>
+    </AuthGuard>
   );
 }
