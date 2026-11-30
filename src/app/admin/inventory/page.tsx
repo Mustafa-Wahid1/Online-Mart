@@ -11,14 +11,14 @@ import { Input, Select } from "@/components/ui/input";
 import { AdminTitle } from "@/components/admin/admin-shell";
 import { DataTable } from "@/components/admin/data-table";
 import { StockBadge } from "@/components/shared/badges";
-import { Field } from "@/components/shared/field";
 import { Pagination } from "@/components/shared/pagination";
+import { Field } from "@/components/shared/field";
 import { ProductImage } from "@/components/shared/product-image";
 import { EmptyState, QueryBoundary } from "@/components/shared/states";
 import { ADJUST_REASONS } from "@/lib/constants";
 import { fmtDate } from "@/lib/utils";
 import { adjustSchema, type AdjustForm } from "@/modules/zod";
-import { useAdjustStock, useAllInventory, useInventory, useLedger } from "@/services/catalog";
+import { useAdjustStock, useInventory, useInventoryAll, useLedger } from "@/services/catalog";
 import type { InventoryRow } from "@/types";
 import { AdminInventorySkeleton, AdminLedgerSkeleton } from "@/components/shared/skeletons";
 
@@ -57,8 +57,8 @@ export default function AdminInventoryPage() {
   const [invPage, setInvPage] = useState(1);
   const [ledgerPage, setLedgerPage] = useState(1);
   const inv = useInventory(invPage);
-  const allRows = useAllInventory();
   const ledger = useLedger(ledgerPage);
+  const allProducts = useInventoryAll(); // dropdown needs every product, not just this page
   const [edit, setEdit] = useState<InventoryRow | null | "open">(null);
   return (
     <>
@@ -75,7 +75,7 @@ export default function AdminInventoryPage() {
               ))}
             </DataTable>
             <Pagination page={d.meta.page} totalPages={d.meta.totalPages} onChange={setInvPage} />
-            <AdjustDialog row={edit === "open" ? null : edit} rows={allRows.data ?? d.data} open={edit !== null} onOpenChange={(o) => !o && setEdit(null)} />
+            <AdjustDialog row={edit === "open" ? null : edit} rows={allProducts.data ?? d.data} open={edit !== null} onOpenChange={(o) => !o && setEdit(null)} />
           </>
         )}
       </QueryBoundary>
