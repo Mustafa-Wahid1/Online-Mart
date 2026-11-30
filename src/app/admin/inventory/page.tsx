@@ -12,12 +12,13 @@ import { AdminTitle } from "@/components/admin/admin-shell";
 import { DataTable } from "@/components/admin/data-table";
 import { StockBadge } from "@/components/shared/badges";
 import { Field } from "@/components/shared/field";
+import { Pagination } from "@/components/shared/pagination";
 import { ProductImage } from "@/components/shared/product-image";
 import { EmptyState, QueryBoundary } from "@/components/shared/states";
 import { ADJUST_REASONS } from "@/lib/constants";
 import { fmtDate } from "@/lib/utils";
 import { adjustSchema, type AdjustForm } from "@/modules/zod";
-import { useAdjustStock, useInventory, useLedger } from "@/services/catalog";
+import { useAdjustStock, useAllInventory, useInventory, useLedger } from "@/services/catalog";
 import type { InventoryRow } from "@/types";
 import { AdminInventorySkeleton, AdminLedgerSkeleton } from "@/components/shared/skeletons";
 
@@ -53,38 +54,45 @@ function AdjustDialog({ row, rows, open, onOpenChange }: { row: InventoryRow | n
 }
 
 export default function AdminInventoryPage() {
-  const inv = useInventory();
-  const ledger = useLedger();
+  const [invPage, setInvPage] = useState(1);
+  const [ledgerPage, setLedgerPage] = useState(1);
+  const inv = useInventory(invPage);
+  const allRows = useAllInventory();
+  const ledger = useLedger(ledgerPage);
   const [edit, setEdit] = useState<InventoryRow | null | "open">(null);
   return (
     <>
       <AdminTitle title="Inventory" subtitle="Stock on hand and every movement."><Button onClick={() => setEdit("open")}>Adjust stock</Button></AdminTitle>
-      <QueryBoundary q={inv} skeleton={<AdminInventorySkeleton />} isEmpty={(d) => d.length === 0} empty={<EmptyState icon={Boxes} title="No products yet" description="Add products first, then manage their stock here." />}>
-        {(rows) => (
+      <QueryBoundary q={inv} skeleton={<AdminInventorySkeleton />} isEmpty={(d) => d.data.length === 0} empty={<EmptyState icon={Boxes} title="No products yet" description="Add products first, then manage their stock here." />}>
+        {(d) => (
           <>
             <DataTable head={["Product", "SKU", "On hand", "Low-stock level", "Status", ""]}>
-              {rows.map((r) => (
+              {d.data.map((r) => (
                 <tr key={r.productId}>
                   <td><span className="flex items-center gap-3"><ProductImage src={r.image} alt="" size={40} className="size-10 shrink-0 border border-border" /><b>{r.name}</b></span></td><td className="font-mono text-xs text-muted-foreground">{r.sku}</td><td className="font-semibold">{r.qtyOnHand}</td><td className="text-muted-foreground">{r.lowThreshold}</td><td><StockBadge status={r.stockStatus} /></td>
                   <td className="text-right"><Button size="sm" variant="outline" onClick={() => setEdit(r)}>Adjust</Button></td>
                 </tr>
               ))}
             </DataTable>
-            <AdjustDialog row={edit === "open" ? null : edit} rows={rows} open={edit !== null} onOpenChange={(o) => !o && setEdit(null)} />
+            <Pagination page={d.meta.page} totalPages={d.meta.totalPages} onChange={setInvPage} />
+            <AdjustDialog row={edit === "open" ? null : edit} rows={allRows.data ?? d.data} open={edit !== null} onOpenChange={(o) => !o && setEdit(null)} />
           </>
         )}
       </QueryBoundary>
       <h2 className="mb-3 mt-10 text-lg font-bold">Transaction ledger</h2>
-      <QueryBoundary q={ledger} skeleton={<AdminLedgerSkeleton />} isEmpty={(d) => d.length === 0} empty={<EmptyState title="No stock movements yet" description="Receipts, orders and adjustments will appear here." />}>
-        {(rows) => (
+      <QueryBoundary q={ledger} skeleton={<AdminLedgerSkeleton />} isEmpty={(d) => d.data.length === 0} empty={<EmptyState title="No stock movements yet" description="Receipts, orders and adjustments will appear here." />}>
+        {(d) => (
+          <>
           <DataTable head={["When", "Type", "Product", "Qty", "Reason"]}>
-            {rows.map((t) => (
+            {d.data.map((t) => (
               <tr key={t.id}>
                 <td className="text-muted-foreground">{fmtDate(t.at)}</td><td><Badge tone={t.qty > 0 ? "success" : "warning"}>{t.type}</Badge></td><td>{t.productName}</td>
                 <td className="font-semibold">{t.qty > 0 ? `+${t.qty}` : t.qty}</td><td className="text-muted-foreground">{t.reason}</td>
               </tr>
             ))}
           </DataTable>
+          <Pagination page={d.meta.page} totalPages={d.meta.totalPages} onChange={setLedgerPage} />
+          </>
         )}
       </QueryBoundary>
     </>
