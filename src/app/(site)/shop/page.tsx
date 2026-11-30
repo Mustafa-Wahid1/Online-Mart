@@ -60,7 +60,7 @@ function ShopContent() {
     <>
       <PageHero title={activeCat?.name ?? "Shop"} crumbs={[{ label: activeCat ? "Shop" : "Shop", href: activeCat ? "/shop" : undefined }, ...(activeCat ? [{ label: activeCat.name }] : [])]}><p className="text-sm text-muted-foreground">Fresh organic produce, picked for you.</p></PageHero>
       <div className="mx-auto grid max-w-6xl items-start gap-5 px-4 pt-6 sm:gap-7 sm:px-5 sm:pt-8 lg:grid-cols-[250px_1fr]">
-        <Reveal as="aside" variant="left" delay={40} className={cn("space-y-6 rounded-2xl border border-border bg-card p-5", !filtersOpen && "hidden lg:block")} aria-label="Filters">
+        <Reveal as="aside" variant="left" delay={40} className={cn("space-y-6 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto", !filtersOpen && "hidden lg:block")} aria-label="Filters">
           <div>
             <h2 className="mb-2 text-sm font-bold">Categories</h2>
             <QueryBoundary q={cats} skeleton={<SidebarCategoriesSkeleton />}>
