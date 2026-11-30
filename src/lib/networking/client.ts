@@ -371,29 +371,31 @@ export async function listInventory(p: { page?: number; limit?: number } = {}): 
   return mapPaged(res, mapInventoryRow);
 }
 
-/** Every inventory row across all pages. Used for the "Adjust stock" product dropdown. */
+/** Every product (all pages) - used by the "Adjust stock" product dropdown. */
 export async function listAllInventory(): Promise<InventoryRow[]> {
   const all: InventoryRow[] = [];
-  for (let page = 1; page <= 100; page++) {
-    const res = await listInventory({ page, limit: 100 });
-    all.push(...res.data);
-    if (page >= res.meta.totalPages || res.data.length === 0) break;
-  }
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const r = await listInventory({ page });
+    all.push(...r.data);
+    totalPages = r.meta.totalPages;
+    page += 1;
+  } while (page <= totalPages && page <= 50);
   return all;
 }
 
 export async function listLedger(p: { page?: number; limit?: number } = {}): Promise<Paged<InventoryTx>> {
   const qs = new URLSearchParams();
-  if (p.page) qs.set("page", String(p.page));
-  if (p.limit) qs.set("limit", String(p.limit));
-  const q = qs.toString();
+  qs.set("page", String(p.page ?? 1));
+  qs.set("limit", String(p.limit ?? 10));
   try {
     const res = await request<{ data: Record<string, unknown>[]; meta?: Record<string, unknown> }>(
-      `/admin/inventory/transactions${q ? `?${q}` : ""}`,
+      `/admin/inventory/transactions?${qs.toString()}`,
     );
     return mapPaged(res, mapInventoryTx);
   } catch {
-    return { data: [], meta: { page: 1, pageSize: p.limit ?? 10, total: 0, totalPages: 1 } };
+    return { data: [], meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 } };
   }
 }
 
