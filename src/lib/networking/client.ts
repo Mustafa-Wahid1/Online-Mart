@@ -360,18 +360,40 @@ export async function deleteProduct(id: string) {
   await request(`/admin/products/${id}`, { method: "PATCH", json: { isActive: false } });
 }
 
-export async function listInventory(): Promise<InventoryRow[]> {
-  const res = await request<{ data: Record<string, unknown>[] }>("/admin/inventory");
-  return (res.data ?? []).map(mapInventoryRow);
+export async function listInventory(p: { page?: number; limit?: number } = {}): Promise<Paged<InventoryRow>> {
+  const qs = new URLSearchParams();
+  if (p.page) qs.set("page", String(p.page));
+  if (p.limit) qs.set("limit", String(p.limit));
+  const q = qs.toString();
+  const res = await request<{ data: Record<string, unknown>[]; meta?: Record<string, unknown> }>(
+    `/admin/inventory${q ? `?${q}` : ""}`,
+  );
+  return mapPaged(res, mapInventoryRow);
 }
 
-export async function listLedger(limit = 10): Promise<InventoryTx[]> {
-  // Prefer dedicated ledger if available; fall back to first inventory product txs
+/** Every inventory row across all pages. Used for the "Adjust stock" product dropdown. */
+export async function listAllInventory(): Promise<InventoryRow[]> {
+  const all: InventoryRow[] = [];
+  for (let page = 1; page <= 100; page++) {
+    const res = await listInventory({ page, limit: 100 });
+    all.push(...res.data);
+    if (page >= res.meta.totalPages || res.data.length === 0) break;
+  }
+  return all;
+}
+
+export async function listLedger(p: { page?: number; limit?: number } = {}): Promise<Paged<InventoryTx>> {
+  const qs = new URLSearchParams();
+  if (p.page) qs.set("page", String(p.page));
+  if (p.limit) qs.set("limit", String(p.limit));
+  const q = qs.toString();
   try {
-    const res = await request<{ data: Record<string, unknown>[] }>(`/admin/inventory/transactions?limit=${limit}`);
-    return (res.data ?? []).map(mapInventoryTx).slice(0, limit);
+    const res = await request<{ data: Record<string, unknown>[]; meta?: Record<string, unknown> }>(
+      `/admin/inventory/transactions${q ? `?${q}` : ""}`,
+    );
+    return mapPaged(res, mapInventoryTx);
   } catch {
-    return [];
+    return { data: [], meta: { page: 1, pageSize: p.limit ?? 10, total: 0, totalPages: 1 } };
   }
 }
 
