@@ -28,13 +28,18 @@ export const useAdminProducts = (p: { q?: string; categoryId?: string; page?: nu
     enabled: ready,
   });
 };
-export const useInventory = () => {
+export const useInventory = (page = 1) => {
   const ready = useAuthReady();
-  return useQuery({ queryKey: ["inventory"], queryFn: api.listInventory, enabled: ready });
+  return useQuery({ queryKey: ["inventory", page], queryFn: () => api.listInventory({ page }), placeholderData: keepPreviousData, enabled: ready });
 };
-export const useLedger = () => {
+/** All products for the "Adjust stock" dropdown (not paginated). */
+export const useInventoryAll = () => {
   const ready = useAuthReady();
-  return useQuery({ queryKey: ["ledger"], queryFn: () => api.listLedger(10), enabled: ready });
+  return useQuery({ queryKey: ["inventory-all"], queryFn: api.listAllInventory, enabled: ready });
+};
+export const useLedger = (page = 1) => {
+  const ready = useAuthReady();
+  return useQuery({ queryKey: ["ledger", page], queryFn: () => api.listLedger({ page, limit: 10 }), placeholderData: keepPreviousData, enabled: ready });
 };
 
 function useCatalogMutation<V, R>(fn: (v: V) => Promise<R>) {
