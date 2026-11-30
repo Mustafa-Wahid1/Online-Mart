@@ -90,7 +90,7 @@
     height: 0;
   }
   body {
-    overflow-x: hidden;
+    overflow-x: clip; /* "hidden" would turn body into a scroll container and break position: sticky */
     max-width: 100%;
     width: 100%;
     background: var(--background);
