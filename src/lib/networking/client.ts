@@ -386,16 +386,28 @@ export async function listAllInventory(): Promise<InventoryRow[]> {
 }
 
 export async function listLedger(p: { page?: number; limit?: number } = {}): Promise<Paged<InventoryTx>> {
-  const qs = new URLSearchParams();
-  qs.set("page", String(p.page ?? 1));
-  qs.set("limit", String(p.limit ?? 10));
+  const page = p.page ?? 1;
+  const limit = p.limit ?? 10;
+  type Env = { data?: unknown; meta?: Record<string, unknown> };
+  // accepts both { data: [...], meta } and { data: { data: [...], meta } }
+  const unwrap = (res: Env): { list: Record<string, unknown>[]; meta?: Record<string, unknown> } => {
+    if (Array.isArray(res.data)) return { list: res.data as Record<string, unknown>[], meta: res.meta };
+    const inner = (res.data ?? {}) as { data?: unknown; meta?: Record<string, unknown> };
+    return { list: Array.isArray(inner.data) ? (inner.data as Record<string, unknown>[]) : [], meta: inner.meta ?? res.meta };
+  };
   try {
-    const res = await request<{ data: Record<string, unknown>[]; meta?: Record<string, unknown> }>(
-      `/admin/inventory/transactions?${qs.toString()}`,
-    );
-    return mapPaged(res, mapInventoryTx);
+    const first = unwrap(await request<Env>(`/admin/inventory/transactions?page=${page}&limit=${limit}`));
+    // Backend sent paging info -> use it as is (same as products)
+    if (first.meta && (first.meta.total !== undefined || first.meta.pages !== undefined || first.meta.totalPages !== undefined)) {
+      return mapPaged({ data: first.list, meta: { ...first.meta, limit: first.meta.limit ?? limit } }, mapInventoryTx);
+    }
+    // No paging info from backend -> load all rows once and page them here
+    const all = unwrap(await request<Env>(`/admin/inventory/transactions?limit=1000`)).list.map(mapInventoryTx);
+    const totalPages = Math.max(1, Math.ceil(all.length / limit));
+    const cur = Math.min(page, totalPages);
+    return { data: all.slice((cur - 1) * limit, cur * limit), meta: { page: cur, pageSize: limit, total: all.length, totalPages } };
   } catch {
-    return { data: [], meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 } };
+    return { data: [], meta: { page: 1, pageSize: limit, total: 0, totalPages: 1 } };
   }
 }
 
