@@ -406,7 +406,8 @@ export async function listLedger(p: { page?: number; limit?: number } = {}): Pro
     const totalPages = Math.max(1, Math.ceil(all.length / limit));
     const cur = Math.min(page, totalPages);
     return { data: all.slice((cur - 1) * limit, cur * limit), meta: { page: cur, pageSize: limit, total: all.length, totalPages } };
-  } catch {
+  } catch (e) {
+    console.error("[ledger] /admin/inventory/transactions failed:", e); // open browser Console to see why
     return { data: [], meta: { page: 1, pageSize: limit, total: 0, totalPages: 1 } };
   }
 }
