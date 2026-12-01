@@ -29,7 +29,7 @@ import { AdminCategoriesSkeleton } from "@/components/shared/skeletons";
 const PLACEHOLDER = "/images/placeholder.svg";
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const MAX_SIZE = 2 * 1024 * 1024; // 2MB (same limit as the backend)
-const PAGE_SIZE = 6; // top-level categories per page (their subcategories stay with them)
+const PAGE_SIZE = 10; // categories (including subcategories) per page
 
 const hasImage = (c: CategoryRow) => !!c.image && c.image !== PLACEHOLDER;
 
@@ -249,12 +249,13 @@ export default function AdminCategoriesPage() {
         }
       >
         {(list) => {
-          const tops = list.filter((r) => r.depth === 0);
-          const totalPages = Math.max(1, Math.ceil(tops.length / PAGE_SIZE));
-          const current = Math.min(page, totalPages); // e.g. after deleting the last item of a page
-          const visible = tops
-            .slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+          // parents followed by their subcategories, then 10 rows per page
+          const ordered = list
+            .filter((r) => r.depth === 0)
             .flatMap((p) => [p, ...list.filter((k) => k.parentId === p.id)]);
+          const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
+          const current = Math.min(page, totalPages); // e.g. after deleting the last item of a page
+          const visible = ordered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
           return (
           <>
           <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
