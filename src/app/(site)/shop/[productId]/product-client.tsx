@@ -45,8 +45,11 @@ function Detail({ p }: { p: ProductView }) {
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-6 sm:gap-10 sm:px-5 sm:pt-8 md:grid-cols-2">
       <Reveal variant="left" delay={40}>
-        <div className="grid place-items-center rounded-2xl border border-border bg-[radial-gradient(circle_at_50%_50%,#edf3cf_0_50%,#fff_51%)] p-4 img-zoom sm:rounded-3xl sm:p-6">
-          <ProductImage src={p.image} alt={p.name} size={300} className="h-56 w-full bg-transparent sm:h-80" />
+        <div className="grid place-items-center rounded-2xl border border-border bg-photo p-4 img-zoom sm:rounded-3xl sm:p-6">
+          {/* Square circle; image is kept inside its inscribed square so every photo fits, whatever its size or shape */}
+          <div className="relative aspect-square w-full max-w-[26rem] rounded-full bg-[#edf3cf]">
+            <ProductImage src={p.image} alt={p.name} size={300} className="absolute inset-[15%] rounded-none bg-transparent" />
+          </div>
         </div>
       </Reveal>
       <Reveal variant="right" delay={100} className="space-y-4">
