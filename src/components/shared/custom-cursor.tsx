@@ -3,10 +3,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Smooth trailing cursor matched to OnlineMart theme.
- * - Trail on normal areas
- * - Native pointer cursor on buttons / links / add-to-cart
- * - Stronger trail glow still shows on hover
+ * Simple smooth following dot cursor.
+ * No trail line — just a clean dot with light lag.
  */
 export default function CustomCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,13 +34,7 @@ export default function CustomCursor() {
 
     const hexToRgb = (hex: string) => {
       const h = hex.replace("#", "");
-      const full =
-        h.length === 3
-          ? h
-              .split("")
-              .map((c) => c + c)
-              .join("")
-          : h;
+      const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
       const num = parseInt(full, 16);
       return {
         r: (num >> 16) & 255,
@@ -55,9 +47,6 @@ export default function CustomCursor() {
     let mouseY = -100;
     let posX = -100;
     let posY = -100;
-
-    const trail: { x: number; y: number }[] = [];
-    const maxTrail = 22;
 
     let isHovering = false;
     let isClicking = false;
@@ -82,23 +71,14 @@ export default function CustomCursor() {
       mouseY = e.clientY;
     };
 
-    const onDown = () => {
-      isClicking = true;
-    };
-    const onUp = () => {
-      isClicking = false;
-    };
+    const onDown = () => { isClicking = true; };
+    const onUp = () => { isClicking = false; };
 
     const onOver = (e: MouseEvent) => {
-      if (isInteractive(e.target as HTMLElement)) {
-        isHovering = true;
-      }
+      if (isInteractive(e.target as HTMLElement)) isHovering = true;
     };
-
     const onOut = (e: MouseEvent) => {
-      if (isInteractive(e.target as HTMLElement)) {
-        isHovering = false;
-      }
+      if (isInteractive(e.target as HTMLElement)) isHovering = false;
     };
 
     window.addEventListener("mousemove", onMove);
@@ -110,78 +90,33 @@ export default function CustomCursor() {
     let raf: number;
 
     const animate = () => {
-      const ease = 0.18;
+      const ease = 0.2;
       posX += (mouseX - posX) * ease;
       posY += (mouseY - posY) * ease;
 
-      trail.push({ x: posX, y: posY });
-      if (trail.length > maxTrail) trail.shift();
-
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (trail.length < 3) {
-        raf = requestAnimationFrame(animate);
-        return;
-      }
 
       const { primary, ring } = getThemeColors();
       const rgb = hexToRgb(isHovering ? ring : primary);
       const { r, g, b } = rgb;
 
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
+      let size = isHovering ? 6.5 : 5.5;
+      if (isClicking) size *= 0.7;
 
-      // Trail line
-      for (let i = 1; i < trail.length - 1; i++) {
-        const p0 = trail[i - 1];
-        const p1 = trail[i];
-        const p2 = trail[i + 1];
+      // Soft glow
+      const glow = ctx.createRadialGradient(posX, posY, 0, posX, posY, size * 2.2);
+      glow.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.4)`);
+      glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+      ctx.beginPath();
+      ctx.arc(posX, posY, size * 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
 
-        const cpx = (p0.x + p1.x) / 2;
-        const cpy = (p0.y + p1.y) / 2;
-        const x = (p1.x + p2.x) / 2;
-        const y = (p1.y + p2.y) / 2;
-
-        const progress = i / trail.length;
-
-        // On buttons: keep subtle trail, slightly stronger
-        const width = isHovering
-          ? 1.2 + progress * 4.5
-          : 1.2 + progress * 3.8;
-
-        const alpha = isHovering
-          ? 0.1 + progress * 0.45
-          : 0.08 + progress * 0.45;
-
-        ctx.beginPath();
-        ctx.moveTo(cpx, cpy);
-        ctx.quadraticCurveTo(p1.x, p1.y, x, y);
-
-        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        ctx.lineWidth = isClicking ? width * 0.55 : width;
-        ctx.shadowBlur = isHovering ? 10 : 7;
-        ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${alpha * 0.7})`;
-        ctx.stroke();
-      }
-
-      // Head dot — smaller when on button so native pointer is clearer
-      const head = trail[trail.length - 1];
-      if (head) {
-        const size = isHovering
-          ? isClicking
-            ? 2.5
-            : 4
-          : isClicking
-            ? 3.5
-            : 5.5;
-
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${isHovering ? 0.75 : 0.9})`;
-        ctx.shadowBlur = isHovering ? 12 : 11;
-        ctx.shadowColor = `rgba(${r}, ${g}, ${b}, 0.45)`;
-        ctx.fill();
-      }
+      // Main dot
+      ctx.beginPath();
+      ctx.arc(posX, posY, size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.95)`;
+      ctx.fill();
 
       raf = requestAnimationFrame(animate);
     };
@@ -201,16 +136,11 @@ export default function CustomCursor() {
 
   return (
     <>
-      {/* 
-        Normal areas → hide cursor (custom trail shows)
-        Buttons / links → show native pointer cursor
-      */}
       <style jsx global>{`
         @media (hover: hover) and (pointer: fine) {
           body {
             cursor: none !important;
           }
-
           a,
           button,
           [role="button"],
